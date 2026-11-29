@@ -739,6 +739,7 @@ const MUSIC = {
     madness: {},   // same as default for now
     strokes: { lobby: 'menu-strokes.wav', rounds: ['music-strokes.wav', 'music_2-strokes.wav', 'music_3-strokes.wav'] },
     cap:     { lobby: 'menu-cap.wav', rounds: ['music-cap.wav', 'music_2-cap.wav', 'music_3-cap.wav'] },
+    marty:   {},
     burn:    { lobby: 'menu-burn.wav', rounds: ['music-burn.wav', 'music_2-burn.wav', 'music_3-burn.wav'] },
 };
 /* blMusic('burn','round',2,false) -> { src:'music_2.wav', vol:.5 } */
@@ -2798,7 +2799,7 @@ const HistoryViewer = ({ goBack }) => {
                     React.createElement("span", { className: "text-cyan-400 font-mono text-2xl font-black bg-cyan-900/30 px-3 py-1 rounded-lg mt-2" },
                         p.score,
                         " pts")))))),
-            (selectedGame.burn ? React.createElement(BurnPanel, { g: selectedGame }) : null), (selectedGame.memes || selectedGame.quotes) ? React.createElement("div",{className:"w-full mb-12"},React.createElement(ArtPanel,{history:[selectedGame],compact:true})) : null, React.createElement("div", { className: "w-full space-y-12" }, selectedGame.rounds.map(r => (React.createElement("div", { key: r.round, className: "w-full" },
+            (selectedGame.burn ? React.createElement(BurnPanel, { g: selectedGame }) : null), (selectedGame.marty ? React.createElement(MartyPanel, { g: selectedGame }) : null), (selectedGame.memes || selectedGame.quotes) ? React.createElement("div",{className:"w-full mb-12"},React.createElement(ArtPanel,{history:[selectedGame],compact:true})) : null, React.createElement("div", { className: "w-full space-y-12" }, selectedGame.rounds.map(r => (React.createElement("div", { key: r.round, className: "w-full" },
                 React.createElement("h3", { className: "text-4xl font-black text-purple-300 uppercase mb-6 border-b-2 border-purple-500/50 pb-2 text-left" },
                     "Round ",
                     r.round),
@@ -3720,13 +3721,14 @@ const SGAMES = [
     { id: 'madness', name: 'Blersjda Madness', tag: 'Answer · Clash · Vote', a: '#ec4899', b: '#3b82f6', def: true },
     { id: 'strokes', name: 'Blersjda Strokes', tag: 'Draw · Quote · Meme · Bracket', a: '#f59e0b', b: '#14b8a6' },
     { id: 'cap', name: 'Blersjda Cap', tag: 'Caption · Vote · Laugh', a: '#22c55e', b: '#a855f7' },
-    { id: 'burn', name: 'Blersjda Burn', tag: 'Write · Burn · Reply', a: '#f97316', b: '#dc2626' }];
+    { id: 'burn', name: 'Blersjda Burn', tag: 'Write · Burn · Reply', a: '#f97316', b: '#dc2626' },
+    { id: 'marty', name: 'Blersjda Marty', tag: 'Trivia · Death Games · Escape', a: '#e11d48', b: '#7c2d12' }];
 const SDisc = ({ g, size = 120 }) => {
     const h = React.createElement;
     return h('div', { className: 'bl-disc', style: { width: size, height: size, borderRadius: '50%', position: 'relative', background: `conic-gradient(from 20deg,${g.a},#ffffffcc,${g.b},#ffffff88,${g.a},#ffffffcc,${g.b},#ffffff88,${g.a})`, boxShadow: `0 0 ${size / 4}px ${g.a}88, inset 0 0 ${size / 6}px rgba(0,0,0,.35)` } },
         h('div', { style: { position: 'absolute', inset: '6%', borderRadius: '50%', border: '2px solid rgba(255,255,255,.35)' } }),
         h('div', { style: { position: 'absolute', inset: '27%', borderRadius: '50%', background: `linear-gradient(135deg,${g.a},${g.b})`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 0 3px rgba(255,255,255,.6)' } },
-            h('svg', { viewBox: '0 0 32 32', width: '65%', height: '65%', fill: 'none', stroke: '#fff', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }, g.id === 'burn' ? h('path', { d: 'M16 3 C18 9 25 11 25 19 A9 9 0 0 1 7 19 C7 15 9 13 10 11 C11 14 12 15 14 15 C14 10 13 7 16 3 Z', fill: '#fff' }) : g.id === 'cap' ? h('path', { d: 'M4 6 H28 V22 H16 L9 28 V22 H4 Z', fill: '#fff' }) : g.id === 'madness' ? h('path', { d: 'M18 3 L7 18 H15 L13 29 L25 13 H17 Z', fill: '#fff' }) : h('path', { d: 'M4 26 C8 10 12 28 16 14 C19 4 22 20 28 6' }))));
+            h('svg', { viewBox: '0 0 32 32', width: '65%', height: '65%', fill: 'none', stroke: '#fff', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }, g.id === 'marty' ? MARTY_ICON(h) : g.id === 'burn' ? h('path', { d: 'M16 3 C18 9 25 11 25 19 A9 9 0 0 1 7 19 C7 15 9 13 10 11 C11 14 12 15 14 15 C14 10 13 7 16 3 Z', fill: '#fff' }) : g.id === 'cap' ? h('path', { d: 'M4 6 H28 V22 H16 L9 28 V22 H4 Z', fill: '#fff' }) : g.id === 'madness' ? h('path', { d: 'M18 3 L7 18 H15 L13 29 L25 13 H17 Z', fill: '#fff' }) : h('path', { d: 'M4 26 C8 10 12 28 16 14 C19 4 22 20 28 6' }))));
 };
 const GamesMenu = ({ current, onPick, onClose }) => {
     const h = React.createElement;
@@ -5726,6 +5728,864 @@ if (window.__blBotGame) { try { conn.send({ type: 'KICKED', msg: 'This is a bot-
 };
 
 
+/* ================= MARTY: trivia banks (correct answer listed first, shuffled at runtime) ================= */
+const MTY_FAM = [
+["Which planet is known as the Red Planet?","Mars","Venus","Jupiter","Mercury"],
+["What gas do plants absorb from the air?","Carbon dioxide","Oxygen","Nitrogen","Helium"],
+["How many legs does a spider have?","Eight","Six","Ten","Four"],
+["What is the hardest natural substance on Earth?","Diamond","Gold","Granite","Iron"],
+["Which is the largest planet in our solar system?","Jupiter","Saturn","Neptune","Earth"],
+["What is H2O commonly known as?","Water","Salt","Hydrogen","Peroxide"],
+["What force keeps us on the ground?","Gravity","Magnetism","Friction","Inertia"],
+["How many bones does an adult human have?","206","106","306","412"],
+["What is the closest star to Earth?","The Sun","Proxima Centauri","Sirius","Polaris"],
+["Which organ pumps blood around the body?","Heart","Liver","Lungs","Kidney"],
+["What do bees make?","Honey","Milk","Silk","Sap"],
+["What is the largest mammal in the world?","Blue whale","African elephant","Giraffe","Hippopotamus"],
+["Which metal is liquid at room temperature?","Mercury","Lead","Tin","Copper"],
+["What is the chemical symbol for gold?","Au","Go","Gd","Ag"],
+["Which planet has the most famous rings?","Saturn","Mars","Mercury","Venus"],
+["At sea level, water boils at how many degrees Celsius?","100","90","110","212"],
+["What type of animal is a Komodo dragon?","Lizard","Snake","Crocodile","Turtle"],
+["Which blood cells carry oxygen?","Red blood cells","White blood cells","Platelets","Plasma"],
+["What is the fastest land animal?","Cheetah","Lion","Pronghorn","Greyhound"],
+["Which gas makes up most of Earth's atmosphere?","Nitrogen","Oxygen","Carbon dioxide","Argon"],
+["What is a baby kangaroo called?","Joey","Cub","Pup","Kit"],
+["How many hearts does an octopus have?","Three","One","Two","Eight"],
+["Which part of a plant makes food using sunlight?","Leaves","Roots","Stem","Petals"],
+["Which planet is closest to the Sun?","Mercury","Venus","Earth","Mars"],
+["What is the study of weather called?","Meteorology","Geology","Astronomy","Ecology"],
+["What is the center of an atom called?","Nucleus","Electron","Membrane","Orbit"],
+["What do giant pandas mainly eat?","Bamboo","Fish","Berries","Grass"],
+["Which sense do bats use to hunt in the dark?","Echolocation","Smell","Infrared sight","Whiskers"],
+["What is the largest organ of the human body?","Skin","Liver","Brain","Stomach"],
+["How many continents are there?","Seven","Five","Six","Eight"],
+["What is the capital of Australia?","Canberra","Sydney","Melbourne","Perth"],
+["Which is the longest river in Africa?","The Nile","The Congo","The Niger","The Zambezi"],
+["Which ocean is the largest?","Pacific","Atlantic","Indian","Arctic"],
+["What is the capital of Canada?","Ottawa","Toronto","Vancouver","Montreal"],
+["Mount Everest is in which mountain range?","Himalayas","Andes","Alps","Rockies"],
+["Which country has the most people today?","India","China","United States","Indonesia"],
+["What is the capital of Japan?","Tokyo","Kyoto","Osaka","Seoul"],
+["Which is the largest hot desert in the world?","Sahara","Gobi","Kalahari","Arabian"],
+["Which country is home to the kangaroo?","Australia","New Zealand","South Africa","Brazil"],
+["What is the capital of Brazil?","Brasilia","Rio de Janeiro","Sao Paulo","Salvador"],
+["Which country is shaped like a boot?","Italy","Greece","Spain","Portugal"],
+["Niagara Falls sits on the border of the US and which country?","Canada","Mexico","Cuba","Greenland"],
+["What is the smallest country in the world?","Vatican City","Monaco","Malta","Liechtenstein"],
+["In which country are the pyramids of Giza?","Egypt","Mexico","Peru","Sudan"],
+["Which US state is nicknamed the Sunshine State?","Florida","California","Arizona","Hawaii"],
+["What is the capital of France?","Paris","Lyon","Marseille","Nice"],
+["On which continent is the Amazon rainforest?","South America","Africa","Asia","Australia"],
+["What is the capital of Egypt?","Cairo","Alexandria","Luxor","Giza"],
+["Which very salty lake-sea in the Middle East is nearly lifeless?","The Dead Sea","The Red Sea","The Black Sea","The Caspian Sea"],
+["Which country is the city of Marrakesh in?","Morocco","Tunisia","Egypt","Turkey"],
+["How many states are in the United States?","50","48","52","51"],
+["What is the tallest mountain in North America?","Denali","Mount Whitney","Mount Rainier","Mount Logan"],
+["Which city is nicknamed the Big Apple?","New York City","Chicago","Los Angeles","Boston"],
+["What is the capital of Italy?","Rome","Milan","Venice","Naples"],
+["Which country is famous for tulips and windmills?","The Netherlands","Belgium","Denmark","Austria"],
+["Who was the first person to walk on the Moon?","Neil Armstrong","Buzz Aldrin","Yuri Gagarin","John Glenn"],
+["In which year did the Titanic sink?","1912","1905","1920","1898"],
+["Which civilization built Machu Picchu?","The Inca","The Aztec","The Maya","The Olmec"],
+["Who painted the Mona Lisa?","Leonardo da Vinci","Michelangelo","Raphael","Vincent van Gogh"],
+["In what year did the Berlin Wall fall?","1989","1991","1985","1979"],
+["Who was the first President of the United States?","George Washington","Abraham Lincoln","Thomas Jefferson","John Adams"],
+["Which empire was ruled by Julius Caesar?","Roman","Greek","Ottoman","Persian"],
+["What did the Wright brothers invent?","The airplane","The telephone","The car","The radio"],
+["Who is said to have discovered gravity after watching an apple fall?","Isaac Newton","Albert Einstein","Galileo","Nikola Tesla"],
+["Which queen ruled Britain for over 70 years until 2022?","Queen Elizabeth II","Queen Victoria","Queen Anne","Queen Mary"],
+["Which explorer sailed across the Atlantic in 1492?","Christopher Columbus","Marco Polo","Vasco da Gama","Ferdinand Magellan"],
+["Which ancient wonder stood in Alexandria?","The Great Lighthouse","The Colossus","The Hanging Gardens","The Mausoleum"],
+["Who was known as the Maid of Orleans?","Joan of Arc","Marie Antoinette","Cleopatra","Catherine the Great"],
+["What was the name of the ship the Pilgrims sailed on in 1620?","The Mayflower","The Santa Maria","The Endeavour","The Beagle"],
+["Who wrote the first draft of the US Declaration of Independence?","Thomas Jefferson","Benjamin Franklin","John Hancock","James Madison"],
+["Which country gave the Statue of Liberty to the US?","France","England","Spain","Italy"],
+["What was the first artificial satellite in orbit?","Sputnik 1","Explorer 1","Apollo 1","Vostok 1"],
+["Which nurse became known as the Lady with the Lamp?","Florence Nightingale","Clara Barton","Mother Teresa","Edith Cavell"],
+["The Vikings came mainly from which region?","Scandinavia","The Mediterranean","The Alps","Siberia"],
+["Which queen of Egypt is tied to Julius Caesar and Mark Antony?","Cleopatra","Nefertiti","Hatshepsut","Isis"],
+["What is a group of lions called?","A pride","A pack","A herd","A flock"],
+["Which flightless bird lives in Antarctica?","Penguin","Ostrich","Kiwi","Emu"],
+["What do you call a baby cat?","Kitten","Pup","Cub","Calf"],
+["Which animal is nicknamed the ship of the desert?","Camel","Horse","Donkey","Llama"],
+["What is the only mammal capable of true flight?","Bat","Flying squirrel","Sugar glider","Colugo"],
+["What color is a polar bear's skin?","Black","White","Pink","Grey"],
+["Which sea animal has a hard shell and walks sideways?","Crab","Lobster","Octopus","Eel"],
+["Which is the largest species of big cat?","Tiger","Lion","Jaguar","Leopard"],
+["Which insect can lift many times its own weight and lives in colonies?","Ant","Ladybug","Butterfly","Moth"],
+["What is a group of crows called?","A murder","A parade","A cloud","A bouquet"],
+["Which dinosaur had three horns on its face?","Triceratops","Stegosaurus","T. rex","Velociraptor"],
+["How many humps does a Bactrian camel have?","Two","One","Three","Four"],
+["Which animal is the tallest in the world?","Giraffe","Elephant","Ostrich","Moose"],
+["Which fish is the hero of Finding Nemo?","Clownfish","Angelfish","Pufferfish","Tuna"],
+["What does a caterpillar turn into?","A butterfly or moth","A beetle","A dragonfly","A bee"],
+["Which country is sushi originally from?","Japan","China","Thailand","Korea"],
+["What is the main ingredient in guacamole?","Avocado","Tomato","Pea","Pepper"],
+["Which nut is used to make marzipan?","Almond","Peanut","Walnut","Cashew"],
+["Which fruit is dried to make raisins?","Grapes","Plums","Cherries","Figs"],
+["Which Italian dish is layered with pasta sheets, meat sauce and cheese?","Lasagna","Risotto","Gnocchi","Ravioli"],
+["Which vitamin are oranges famous for?","Vitamin C","Vitamin D","Vitamin K","Vitamin B12"],
+["Which cheese is on a classic Margherita pizza?","Mozzarella","Cheddar","Brie","Gouda"],
+["What is tofu made from?","Soybeans","Rice","Wheat","Chickpeas"],
+["Which country invented pizza?","Italy","Greece","France","USA"],
+["What is the main ingredient in hummus?","Chickpeas","Lentils","Black beans","Peanuts"],
+["Which very expensive spice comes from a crocus flower?","Saffron","Paprika","Turmeric","Cumin"],
+["Which fruit is called the king of fruits in Southeast Asia?","Durian","Mango","Lychee","Papaya"],
+["What do you call a baby chicken?","Chick","Kit","Calf","Cygnet"],
+["What is the name of the school in the Harry Potter books?","Hogwarts","Beauxbatons","Durmstrang","Ilvermorny"],
+["Which cartoon character is a yellow sponge living in a pineapple?","SpongeBob SquarePants","Arnold","Timmy Turner","Tommy Pickles"],
+["Who is the hero of The Legend of Zelda?","Link","Zelda","Ganon","Mario"],
+["What is the name of Mario's brother?","Luigi","Wario","Toad","Yoshi"],
+["In Toy Story, what is the cowboy doll called?","Woody","Buzz","Rex","Hamm"],
+["Which Disney film stars the sisters Elsa and Anna?","Frozen","Tangled","Moana","Brave"],
+["What color is Pikachu?","Yellow","Red","Blue","Green"],
+["How many players from one team are on a soccer field?","Eleven","Nine","Ten","Twelve"],
+["In Minecraft, which green mob explodes near players?","Creeper","Zombie","Skeleton","Enderman"],
+["Which singer is called the King of Pop?","Michael Jackson","Elvis Presley","Prince","Justin Timberlake"],
+["Which band recorded Hey Jude?","The Beatles","The Rolling Stones","Queen","ABBA"],
+["Which instrument has 88 keys?","Piano","Organ","Accordion","Harp"],
+["In Finding Nemo, what kind of fish is Dory?","Blue tang","Clownfish","Pufferfish","Angelfish"],
+["Which superhero is Peter Parker?","Spider-Man","Batman","Superman","Iron Man"],
+["Who is the lion hero of The Lion King?","Simba","Mufasa","Scar","Nala"],
+["Which board game is about buying properties and collecting rent?","Monopoly","Clue","Risk","Scrabble"],
+["Which sport uses a shuttlecock?","Badminton","Tennis","Squash","Volleyball"],
+["How many rings are on the Olympic flag?","Five","Four","Six","Seven"],
+["What is the name of the green ogre in the movie with a talking donkey?","Shrek","Fiona","Gru","Hagrid"],
+["How many sides does a hexagon have?","Six","Five","Seven","Eight"],
+["What is 12 multiplied by 12?","144","124","154","132"],
+["What is the square root of 81?","9","8","7","11"],
+["How many days are in a leap year?","366","365","364","367"],
+["What does WWW stand for?","World Wide Web","World Web Wire","Wide World Web","Web World Wire"],
+["What does CPU stand for?","Central Processing Unit","Computer Power Unit","Core Program Utility","Central Program Update"],
+["Which company makes the iPhone?","Apple","Samsung","Nokia","Google"],
+["What is the main language spoken in Brazil?","Portuguese","Spanish","French","English"],
+["How many letters are in the English alphabet?","26","24","28","25"],
+["What is the plural of mouse, the animal?","Mice","Mouses","Moose","Mices"],
+["What is a word that means the opposite of another word?","Antonym","Synonym","Homonym","Acronym"],
+["How many minutes are in two hours?","120","100","180","90"],
+["What is the Roman numeral for 10?","X","V","L","C"],
+["What is 15 percent of 200?","30","20","25","15"],
+["Which of these is a prime number?","13","15","21","27"],
+["How many teeth does a typical adult human have?","32","28","30","36"],
+["Which part of the ear is shaped like a snail shell?","The cochlea","The eardrum","The lobe","The anvil"],
+["What is the largest bone in the human body?","Femur","Spine","Skull","Pelvis"],
+["What does a thermometer measure?","Temperature","Pressure","Speed","Humidity"],
+["Which popular programming language shares its name with a big snake?","Python","Cobra","Mamba","Boa"],
+["How many strings does a standard guitar have?","Six","Four","Five","Eight"],
+["Which color do you get by mixing blue and yellow?","Green","Purple","Orange","Brown"],
+["What is the currency of Japan?","Yen","Won","Yuan","Baht"],
+["What is the currency of the United Kingdom?","Pound sterling","Euro","Dollar","Franc"],
+["What is the name of Earth's natural satellite?","The Moon","Phobos","Titan","Europa"],
+["Which planet is famous for its Great Red Spot?","Jupiter","Mars","Saturn","Neptune"],
+["Which galaxy do we live in?","The Milky Way","Andromeda","Triangulum","Whirlpool"],
+["How long does Earth take to orbit the Sun?","One year","One month","One day","Ten years"],
+["Which planet spins tilted on its side?","Uranus","Neptune","Venus","Mercury"],
+["What was the name of the first dog launched into orbit?","Laika","Belka","Strelka","Sputnik"],
+["What do you call a scientist who studies stars and planets?","Astronomer","Geologist","Biologist","Chemist"],
+["Which holiday is famous for carved pumpkins?","Halloween","Easter","Thanksgiving","Diwali"],
+["On which US holiday do families traditionally eat turkey?","Thanksgiving","Easter","Independence Day","Labor Day"],
+["Which festival of lights is celebrated by Hindus?","Diwali","Holi","Hanukkah","Eid"],
+["How many players from one team are on a basketball court?","Five","Six","Seven","Four"],
+["In which sport do you perform a slam dunk?","Basketball","Volleyball","Handball","Netball"],
+["Which country hosted the 2016 Summer Olympics?","Brazil","China","United Kingdom","Greece"],
+["Which sport is played at Wimbledon?","Tennis","Golf","Cricket","Rugby"],
+["Which tool do you use to measure length?","Ruler","Scale","Compass","Clock"],
+["What is falling lumps of ice from storm clouds called?","Hail","Snow","Fog","Dew"],
+["What shape is a stop sign?","Octagon","Hexagon","Circle","Square"],
+["Which color is at the top of a rainbow?","Red","Violet","Blue","Yellow"],
+["Which toy company is famous for plastic interlocking bricks?","LEGO","Hasbro","Mattel","Playmobil"],
+["What is a baby goat called?","Kid","Lamb","Calf","Foal"],
+["Which month has the fewest days?","February","April","June","November"],
+["Which gas do humans need to breathe to live?","Oxygen","Helium","Hydrogen","Methane"],
+["What is it called when water turns into vapor?","Evaporation","Condensation","Freezing","Melting"],
+["Which ocean lies between Africa and Australia?","Indian Ocean","Atlantic Ocean","Arctic Ocean","Pacific Ocean"],
+["Which is the tallest building in the world?","Burj Khalifa","Shanghai Tower","Taipei 101","Empire State Building"],
+["What is the name of the toy cowboy's space ranger friend in Toy Story?","Buzz Lightyear","Rex","Slinky","Mr. Potato Head"],
+["Which Dr. wrote The Cat in the Hat?","Dr. Seuss","Dr. Pepper","Dr. Who","Dr. Jekyll"],
+["What is the name of the princess in Super Mario games?","Peach","Daisy","Zelda","Rosalina"],
+["Which animal is the symbol of the WWF?","Giant panda","Tiger","Elephant","Polar bear"],
+["Which Pokemon evolves from Charmander?","Charmeleon","Squirtle","Ivysaur","Raichu"]
+];
+const MTY_ADULT = [
+["Which spirit is the base of a classic Margarita?","Tequila","Vodka","Rum","Gin"],
+["Which spirit is the base of a Mojito?","Rum","Whiskey","Tequila","Brandy"],
+["Sparkling wine can only be called Champagne if it comes from which region?","Champagne, France","Tuscany, Italy","Napa Valley","Rioja, Spain"],
+["Which cocktail is made with gin or vodka and dry vermouth, served with an olive?","Martini","Daiquiri","Mai Tai","Cosmopolitan"],
+["What is the legal drinking age in most of the United States?","21","18","19","25"],
+["Which gangster was finally jailed for tax evasion in 1931?","Al Capone","John Dillinger","Lucky Luciano","Bugsy Siegel"],
+["In which decade did US Prohibition end?","1930s","1920s","1940s","1910s"],
+["What does DUI stand for?","Driving Under the Influence","Drinking Under Intoxication","Driving Under Inspection","Drunk and Unlicensed Intent"],
+["Which Roman emperor is said to have fiddled while Rome burned?","Nero","Caligula","Augustus","Trajan"],
+["Which beer style is named after a Czech city?","Pilsner","Stout","Porter","Saison"],
+["Which hormone is nicknamed the love hormone?","Oxytocin","Insulin","Adrenaline","Cortisol"],
+["In Breaking Bad, what is Walter White's job before he cooks?","High school chemistry teacher","Pharmacist","Police officer","Car mechanic"],
+["Which of these is a common cause of a hangover?","Dehydration","Eating bananas","Drinking milk","Sleeping too long"],
+["Which US president was impeached after the Monica Lewinsky scandal?","Bill Clinton","George H. W. Bush","Ronald Reagan","Jimmy Carter"],
+["How did the Watergate scandal end for President Nixon?","He resigned","He was convicted at trial","He fled the country","He was impeached and removed"],
+["Which spirit is distilled from fermented agave?","Tequila","Rum","Cognac","Sake"],
+["Which US city is famous for its Mardi Gras celebrations?","New Orleans","Las Vegas","Miami","Nashville"],
+["Which Las Vegas resort is famous for its dancing fountains?","Bellagio","Luxor","Caesars Palace","The Venetian"],
+["Which 2009 comedy follows a bachelor party that loses the groom in Vegas?","The Hangover","Superbad","Bridesmaids","Old School"],
+["How many cards are in a standard poker deck without jokers?","52","54","48","56"],
+["In poker, which hand beats a full house?","Four of a kind","Flush","Straight","Three of a kind"],
+["What is the best possible hand in poker?","Royal flush","Straight flush","Four of a kind","Full house"],
+["What is jet lag mainly caused by?","Crossing time zones","Cabin pressure","Airplane food","Turbulence"],
+["Which famous red-light district is in Amsterdam?","De Wallen","Jordaan","De Pijp","Vondelpark"]
+];
+const MTY_FINAL = [
+["What is the capital of Spain?","Madrid","Barcelona","Seville","Valencia"],
+["Which planet is the hottest?","Venus","Mercury","Mars","Jupiter"],
+["How many colors are in a rainbow?","Seven","Five","Six","Eight"],
+["What is 9 times 7?","63","56","72","54"],
+["Which ocean is the coldest?","Arctic","Indian","Atlantic","Pacific"],
+["Which is the largest country by area?","Russia","Canada","China","USA"],
+["How many months have 31 days?","Seven","Six","Eight","Five"],
+["Which animal is called man's best friend?","Dog","Cat","Horse","Parrot"],
+["What is the capital of Germany?","Berlin","Munich","Hamburg","Frankfurt"],
+["How many wheels does a tricycle have?","Three","Two","Four","Five"],
+["Which fruit is yellow and curved?","Banana","Lemon","Mango","Pear"],
+["Which is the biggest planet?","Jupiter","Saturn","Earth","Mars"],
+["How many days are in a week?","Seven","Five","Six","Eight"],
+["Which month comes after March?","April","May","February","June"],
+["What is 100 divided by 4?","25","20","40","50"],
+["Which animal has a long trunk?","Elephant","Giraffe","Hippo","Rhino"],
+["Which country is the Eiffel Tower in?","France","Italy","Spain","Germany"],
+["What is the capital of the United Kingdom?","London","Manchester","Edinburgh","Dublin"],
+["How many legs does an insect have?","Six","Four","Eight","Ten"],
+["Which of these is a mammal?","Dolphin","Shark","Trout","Octopus"],
+["What is the largest continent?","Asia","Africa","Europe","North America"],
+["Which shape has four equal sides?","Square","Triangle","Circle","Oval"],
+["Which season comes after winter?","Spring","Summer","Autumn","Monsoon"],
+["What color is an emerald?","Green","Red","Blue","Purple"],
+["What do bees collect from flowers?","Nectar","Sand","Water","Seeds"],
+["How many hours are in a day?","24","12","48","36"],
+["Which instrument has black and white keys?","Piano","Drum","Flute","Violin"],
+["What is the chemical symbol for oxygen?","O","Ox","Om","Og"],
+["Which is heavier: a kilo of feathers or a kilo of steel?","They weigh the same","Steel","Feathers","Depends on the wind"],
+["Which sport uses a hoop and a ball?","Basketball","Football","Rugby","Hockey"],
+["What is 7 plus 8?","15","14","16","13"],
+["What is the capital of Russia?","Moscow","Saint Petersburg","Kiev","Minsk"],
+["Which animal is called the king of the jungle?","Lion","Tiger","Bear","Wolf"],
+["How many zeros are in one thousand?","Three","Two","Four","Five"],
+["What do we call a baby dog?","Puppy","Kitten","Calf","Cub"],
+["What is the smallest prime number?","2","1","3","0"],
+["What do you call a young sheep?","Lamb","Calf","Foal","Kid"],
+["In which direction does the sun rise?","East","West","North","South"],
+["What is the capital of China?","Beijing","Shanghai","Hong Kong","Guangzhou"],
+["How many sides does a pentagon have?","Five","Six","Four","Seven"],
+["Which gas puts the fizz in soda?","Carbon dioxide","Helium","Oxygen","Nitrogen"],
+["What is the longest river in South America?","The Amazon","The Orinoco","The Parana","The Magdalena"],
+["Which country is famous for pasta?","Italy","Sweden","Chile","Poland"],
+["Who wrote Romeo and Juliet?","William Shakespeare","Charles Dickens","Jane Austen","Mark Twain"],
+["Which black and white animal eats bamboo?","Panda","Zebra","Skunk","Penguin"],
+["What is 6 times 6?","36","32","42","30"],
+["Which planet do we live on?","Earth","Venus","Mars","Saturn"],
+["What do you call frozen water?","Ice","Steam","Vapor","Mist"],
+["How many sides does a stop sign have?","Eight","Six","Four","Ten"],
+["Which animal says moo?","Cow","Pig","Duck","Sheep"]
+];
+/* ================= BLERSJDA MARTY: graphics + scenes (all animation/timers run on the viewer's device) ================= */
+(() => { const st = document.createElement('style'); st.id = 'mty-css'; st.textContent = `
+.bl-word-marty{background-image:linear-gradient(0deg,#9f1239 0%,#e11d48 50%,#fcd34d 100%);background-size:100% 100%;filter:drop-shadow(0 0 10px rgba(225,29,72,.7))}
+@keyframes mtyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.mty-bob{animation:mtyBob 1.6s ease-in-out infinite}
+@keyframes mtyShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes mtyPumpL{0%,100%{transform:rotate(15deg)}50%{transform:rotate(165deg)}}
+@keyframes mtyPumpR{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(-165deg)}}
+@keyframes mtyChomp{0%,100%{transform:scaleY(.12)}50%{transform:scaleY(1)}}
+@keyframes mtyShake{0%,100%{transform:translate(0,0) rotate(0)}20%{transform:translate(-6px,2px) rotate(-4deg)}40%{transform:translate(6px,-2px) rotate(4deg)}60%{transform:translate(-5px,1px) rotate(-3deg)}80%{transform:translate(5px,0) rotate(3deg)}}
+@keyframes mtyDrip{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes mtyHeart{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translateY(-110px) scale(1.15);opacity:0}}
+@keyframes mtySquish{0%{transform:scale(1)}25%{transform:scale(1.3,.65)}60%{transform:scale(.5,.2) translateY(20px);opacity:.9}100%{transform:scale(0,0);opacity:0}}
+@keyframes mtySplat{0%{transform:scale(0);opacity:0}35%{opacity:1}100%{transform:scale(1);opacity:.92}}
+@keyframes mtyPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes mtySneeze{0%,100%{transform:scale(1)}15%{transform:scale(1.1,.92) rotate(-3deg)}30%{transform:scale(.9,1.08) translateY(-8px)}45%{transform:scale(1.14,.9) rotate(3deg)}}
+@keyframes mtyDrop{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+@keyframes mtyRise{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes mtyGlow{0%,100%{box-shadow:0 0 8px #4ade80}50%{box-shadow:0 0 26px #4ade80}}
+.mty-pop{animation:mtyPop .45s ease-out both}.mty-rise{animation:mtyRise .5s ease-out both}
+.mty-ans{border:none;color:#fff;font-weight:900;border-radius:18px;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;width:100%;font-size:18px;box-shadow:0 5px 0 rgba(0,0,0,.4);transition:transform .08s,opacity .2s}
+.mty-ans:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.mty-teeth{position:absolute;left:0;right:0;top:0;height:100%;background:linear-gradient(135deg,transparent 50%,#7f1d1d 50%) 0 0/16px 16px;opacity:.9}
+`; document.head.appendChild(st); })();
+
+const MTY_ACOL = ['#e11d48', '#2563eb', '#d97706', '#16a34a'];
+const MTY_W = { intro: 2400, spin: 6600, total: 15 };
+const mtyRand = (n) => Math.floor(Math.random() * n);
+const mtyTone = (f, d = .08, type = 'square', vol = .05, delay = 0) => { try { const A = window.__mtyAC || (window.__mtyAC = new (window.AudioContext || window.webkitAudioContext)()); if (A.state === 'suspended') A.resume(); const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + d + .02); } catch (e) { } };
+const mtyChompSfx = () => { mtyTone(110, .18, 'sawtooth', .09); mtyTone(80, .2, 'sawtooth', .09, .2); mtyTone(60, .3, 'square', .07, .42); };
+const mtyHugSfx = () => { [523, 659, 784, 1047].forEach((f, i) => mtyTone(f, .25, 'sine', .07, i * .12)); };
+const mtySneezeSfx = () => { mtyTone(700, .1, 'sine', .06); mtyTone(1100, .12, 'sine', .06, .12); mtyTone(300, .25, 'sawtooth', .07, .3); };
+
+/* ---------- custom icons (no emojis) ---------- */
+const MI = {
+    heart: (z = 24, c = '#fb7185') => React.createElement('svg', { viewBox: '0 0 24 24', width: z, height: z }, React.createElement('path', { d: 'M12 21C5 15.5 2.5 12 2.5 8.5A5 5 0 0 1 12 6.5 5 5 0 0 1 21.5 8.5C21.5 12 19 15.5 12 21Z', fill: c, stroke: '#fff', strokeWidth: 1.4 })),
+    check: (z = 24, c = '#22c55e') => React.createElement('svg', { viewBox: '0 0 24 24', width: z, height: z }, React.createElement('circle', { cx: 12, cy: 12, r: 11, fill: c }), React.createElement('path', { d: 'M6.5 12.5l3.8 3.8 7.2-8', stroke: '#fff', strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' })),
+    cross: (z = 24, c = '#ef4444') => React.createElement('svg', { viewBox: '0 0 24 24', width: z, height: z }, React.createElement('circle', { cx: 12, cy: 12, r: 11, fill: c }), React.createElement('path', { d: 'M7.5 7.5l9 9M16.5 7.5l-9 9', stroke: '#fff', strokeWidth: 3, strokeLinecap: 'round' })),
+    ghost: (z = 18) => React.createElement('svg', { viewBox: '0 0 24 24', width: z, height: z }, React.createElement('path', { d: 'M4 22V11a8 8 0 0 1 16 0v11l-3-2.6-2.5 2.6L12 19.4 9.5 22 7 19.4z', fill: '#e5e7eb', stroke: '#6b7280', strokeWidth: 1.4 }), React.createElement('circle', { cx: 9.3, cy: 11, r: 1.6, fill: '#374151' }), React.createElement('circle', { cx: 14.7, cy: 11, r: 1.6, fill: '#374151' })),
+    door: (z = 28) => React.createElement('svg', { viewBox: '0 0 24 28', width: z, height: z * 1.17 }, React.createElement('rect', { x: 3, y: 2, width: 18, height: 25, rx: 3, fill: '#16a34a', stroke: '#bbf7d0', strokeWidth: 2 }), React.createElement('circle', { cx: 16.5, cy: 15, r: 1.8, fill: '#fde047' }), React.createElement('path', { d: 'M8 9h8M8 21h8', stroke: '#bbf7d0', strokeWidth: 1.5, strokeDasharray: '2 2' })),
+    shrimp: (z = 26) => React.createElement('svg', { viewBox: '-14 -14 28 28', width: z, height: z }, React.createElement('path', { d: 'M-8 6C-12-6 2-12 8-4 11 0 8 8 2 8', stroke: '#fff', strokeWidth: 4.5, fill: 'none', strokeLinecap: 'round' }), React.createElement('path', { d: 'M2 8l-4 4M2 8l1 5M2 8l5 3', stroke: '#fff', strokeWidth: 2.2, strokeLinecap: 'round' }), React.createElement('circle', { cx: 6, cy: -3, r: 1.5, fill: '#7f1d1d' })),
+};
+const MARTY_ICON = (h) => h('g', null, h('circle', { cx: 16, cy: 10, r: 6.5 }), h('path', { d: 'M12.6 8l2.6 2.6M15.2 8l-2.6 2.6', strokeWidth: 2 }), h('circle', { cx: 19.2, cy: 9.2, r: 1.2, fill: '#fff', strokeWidth: 1 }), h('path', { d: 'M12.8 13.2q3.2 2.2 6.4 0', strokeWidth: 2, strokeDasharray: '1.6 1.8' }), h('path', { d: 'M11 18h10v9.5H11zM11 20l-5 5M21 20l5 5', strokeWidth: 2.6 }), h('path', { d: 'M13 22.5h6', strokeWidth: 1.6, strokeDasharray: '1.5 1.8' }));
+
+/* ---------- MARTY the stitched doll ---------- */
+const MartyDoll = ({ mood = 'idle', arms = 'down', bleed = false, hives = false, size = 160, bob = true, style }) => {
+    const h = React.createElement, dk = '#3b2a1a', bu = '#e0b97d', bd = '#c89a5c', R = React.createElement;
+    const aS = (side) => arms === 'pump' ? { animation: 'mtyPump' + side + ' .7s ease-in-out infinite' } : arms === 'up' ? { transform: 'rotate(' + (side === 'L' ? 150 : -150) + 'deg)' } : arms === 'hug' ? { transform: 'rotate(' + (side === 'L' ? -105 : 105) + 'deg)' } : {};
+    const arm = (side) => h('g', { style: { transformOrigin: (side === 'L' ? 58 : 142) + 'px 124px', transition: 'transform .35s', ...aS(side) } },
+        h('rect', { x: side === 'L' ? 48 : 132, y: 118, width: 20, height: 58, rx: 10, fill: bd, stroke: dk, strokeWidth: 2.5 }),
+        h('path', { d: 'M' + (side === 'L' ? 58 : 142) + ' 126v40', stroke: dk, strokeWidth: 1.6, strokeDasharray: '4 4', opacity: .7 }));
+    const ticks = [.1, .26, .42, .58, .74, .9].map((t, i) => { const x = 76 + 48 * t, y = 98 + 40 * t * (1 - t) * 1; return h('line', { key: i, x1: x, y1: y - 6, x2: x, y2: y + 6, stroke: dk, strokeWidth: 2.5, strokeLinecap: 'round' }); });
+    const sq = mood === 'sneeze';
+    const eyes = sq ? [h('path', { key: 'a', d: 'M70 54L90 65L70 76', stroke: dk, strokeWidth: 6, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }), h('path', { key: 'b', d: 'M130 54L110 65L130 76', stroke: dk, strokeWidth: 6, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' })]
+        : [h('g', { key: 'a' }, h('circle', { cx: 80, cy: 64, r: 12, fill: dk, stroke: '#1f1209', strokeWidth: 2 }), h('path', { d: 'M74 58l12 12M86 58l-12 12', stroke: '#f5e6c8', strokeWidth: 1.8 }), [[-3, -3], [3, -3], [-3, 3], [3, 3]].map((p, i) => h('circle', { key: i, cx: 80 + p[0], cy: 64 + p[1], r: 1.4, fill: '#f5e6c8' }))),
+        h('path', { key: 'b', d: 'M114 53l22 22M136 53l-22 22', stroke: dk, strokeWidth: 7, strokeLinecap: 'round' })];
+    let mouth;
+    if (mood === 'chomp') mouth = h('g', { className: 'mty-chompg', style: { transformOrigin: '100px 94px', animation: 'mtyChomp .55s ease-in-out infinite' } }, h('path', { d: 'M62 94Q100 102 138 94Q134 146 100 148Q66 146 62 94Z', fill: '#7f1d1d', stroke: dk, strokeWidth: 3 }), h('ellipse', { cx: 100, cy: 132, rx: 22, ry: 10, fill: '#f43f5e' }), [0, 1, 2, 3, 4].map(i => h('path', { key: 't' + i, d: 'M' + (70 + i * 15) + ' 97l7 15l7-15z', fill: '#fff', stroke: '#e5e7eb', strokeWidth: .8 })), [0, 1, 2, 3].map(i => h('path', { key: 'u' + i, d: 'M' + (78 + i * 15) + ' 146l7-14l7 14z', fill: '#fff' })));
+    else if (sq) mouth = h('ellipse', { cx: 100, cy: 108, rx: 11, ry: 14, fill: '#7f1d1d', stroke: dk, strokeWidth: 3 });
+    else if (mood === 'sad') mouth = h('path', { d: 'M78 112Q100 92 122 112', stroke: dk, strokeWidth: 4, fill: 'none', strokeLinecap: 'round' });
+    else mouth = h('g', null, h('path', { d: 'M76 98Q100 118 124 98', stroke: dk, strokeWidth: 4, fill: 'none', strokeLinecap: 'round' }), ticks);
+    const headAnim = sq ? { animation: 'mtySneeze 1.1s ease-in-out infinite', transformOrigin: '100px 100px' } : {};
+    return h('svg', { viewBox: '0 0 200 236', width: size, height: size * 1.18, className: bob ? 'mty-bob' : '', style: { overflow: 'visible', flex: 'none', ...style } },
+        h('rect', { x: 70, y: 190, width: 24, height: 36, rx: 10, fill: bd, stroke: dk, strokeWidth: 2.5 }), h('rect', { x: 106, y: 190, width: 24, height: 36, rx: 10, fill: bd, stroke: dk, strokeWidth: 2.5 }),
+        h('rect', { x: 64, y: 218, width: 36, height: 14, rx: 7, fill: '#1f1209' }), h('rect', { x: 100, y: 218, width: 36, height: 14, rx: 7, fill: '#1f1209' }),
+        h('rect', { x: 58, y: 108, width: 84, height: 92, rx: 26, fill: '#d2a76a', stroke: dk, strokeWidth: 2.5 }),
+        h('rect', { x: 64, y: 114, width: 72, height: 80, rx: 22, fill: 'none', stroke: dk, strokeWidth: 1.6, strokeDasharray: '5 4', opacity: .6 }),
+        h('rect', { x: 84, y: 136, width: 32, height: 32, rx: 6, fill: '#be123c', stroke: dk, strokeWidth: 2 }), h('path', { d: 'M88 140l24 24M112 140l-24 24', stroke: '#fecdd3', strokeWidth: 2, strokeDasharray: '3 3' }),
+        arm('L'), arm('R'),
+        h('g', { style: headAnim },
+            h('path', { d: 'M82 26Q74 6 90 4M100 22Q98 0 114 6M118 26Q130 8 120 0', stroke: '#e11d48', strokeWidth: 6, fill: 'none', strokeLinecap: 'round' }),
+            h('ellipse', { cx: 100, cy: 70, rx: 56, ry: 50, fill: bu, stroke: dk, strokeWidth: 3 }),
+            h('path', { d: 'M100 21v26', stroke: dk, strokeWidth: 2, strokeDasharray: '4 4', opacity: .6 }),
+            h('circle', { cx: 58, cy: 92, r: 13, fill: '#7c3aed', stroke: dk, strokeWidth: 2 }), h('path', { d: 'M52 86l12 12M64 86l-12 12', stroke: '#ddd6fe', strokeWidth: 1.8 }),
+            mood === 'happy' && h('g', null, h('circle', { cx: 134, cy: 92, r: 9, fill: '#fb7185', opacity: .7 }), h('circle', { cx: 66, cy: 100, r: 0 })),
+            eyes, mouth,
+            hives && h('g', null, [[72, 48, 6], [132, 44, 5], [60, 76, 5], [142, 82, 6], [100, 36, 5], [90, 86, 4], [118, 90, 5]].map((p, i) => h('circle', { key: i, cx: p[0], cy: p[1], r: p[2], fill: '#ef4444', stroke: '#991b1b', strokeWidth: 1.5 })),
+                [0, 1].map(i => h('path', { key: 't' + i, d: 'M' + (i ? 128 : 72) + ' 80q-5 8 0 12q5-4 0-12z', fill: '#38bdf8', style: { '--dx': (i ? 10 : -10) + 'px', '--dy': '60px', animation: 'mtyDrop 1.2s ease-in infinite ' + i * .4 + 's' } }))),
+            bleed && h('g', null, [[74, 34], [88, 52], [104, 28], [118, 44], [96, 60]].map((p, i) => h('rect', { key: i, x: p[0], y: 100, width: 8, height: p[1] + 20, rx: 4, fill: '#dc2626', style: { transformOrigin: (p[0] + 4) + 'px 100px', animation: 'mtyDrip .9s ease-out ' + (i * .12) + 's both' } })), h('circle', { cx: 78, cy: 70, r: 6, fill: '#b91c1c' }), h('circle', { cx: 128, cy: 60, r: 4, fill: '#b91c1c' }))),
+        bleed && h('g', null, h('circle', { cx: 100, cy: 160, r: 16, fill: '#b91c1c', opacity: .9 }), h('rect', { x: 92, y: 160, width: 9, height: 28, rx: 4, fill: '#dc2626', style: { transformOrigin: '96px 160px', animation: 'mtyDrip 1s ease-out .6s both' } })));
+};
+
+/* ---------- the wheel ---------- */
+const mtyPol = (r, a) => [r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)];
+const mtyWedge = (r, a0, a1) => { const p = mtyPol(r, a0), q = mtyPol(r, a1); return 'M0 0L' + p[0] + ' ' + p[1] + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + q[0] + ' ' + q[1] + 'Z'; };
+const MtyWheelFace = () => {
+    const h = React.createElement, dk = '#3b2a1a';
+    const wedges = [h('path', { key: 'sh', d: mtyWedge(96, 0, 36), fill: '#fb7185', stroke: '#fff', strokeWidth: 2 })];
+    for (let i = 0; i < 9; i++) wedges.push(h('path', { key: 'm' + i, d: mtyWedge(96, 36 + i * 36, 72 + i * 36), fill: i % 2 ? '#7f1d1d' : '#9f1239', stroke: '#fecdd3', strokeWidth: 1.2, strokeDasharray: '4 3' }));
+    const face = (a, i) => { const p = mtyPol(66, a + 18); return h('g', { key: 'f' + i, transform: 'translate(' + p[0] + ' ' + p[1] + ') rotate(' + (a + 18) + ')' }, h('circle', { r: 12, fill: '#e0b97d', stroke: dk, strokeWidth: 1.5 }), h('circle', { cx: -4.5, cy: -2, r: 2.8, fill: dk }), h('path', { d: 'M2 -5l6 6M8 -5l-6 6', stroke: dk, strokeWidth: 1.8, strokeLinecap: 'round' }), h('path', { d: 'M-5 5q5 4 10 0', stroke: dk, strokeWidth: 1.4, fill: 'none', strokeDasharray: '1.5 1.5' })); };
+    const faces = []; for (let i = 0; i < 9; i++) faces.push(face(36 + i * 36, i));
+    const sp = mtyPol(64, 18);
+    const bulbs = []; for (let i = 0; i < 24; i++) { const p = mtyPol(104, i * 15); bulbs.push(h('circle', { key: 'b' + i, cx: p[0], cy: p[1], r: 3, fill: i % 2 ? '#fde68a' : '#fb923c' })); }
+    return h('svg', { viewBox: '-112 -112 224 224', width: '100%', height: '100%' }, h('circle', { r: 108, fill: '#3b0764' }), wedges, faces, h('g', { transform: 'translate(' + sp[0] + ' ' + sp[1] + ') rotate(18)' }, MI.shrimp(1) && h('g', { transform: 'scale(.95)' }, h('path', { d: 'M-8 6C-12-6 2-12 8-4 11 0 8 8 2 8', stroke: '#fff', strokeWidth: 4.5, fill: 'none', strokeLinecap: 'round' }), h('path', { d: 'M2 8l-4 4M2 8l1 5M2 8l5 3', stroke: '#fff', strokeWidth: 2.2, strokeLinecap: 'round' }), h('circle', { cx: 6, cy: -3, r: 1.5, fill: '#7f1d1d' }))), h('circle', { r: 100, fill: 'none', stroke: '#fcd34d', strokeWidth: 5 }), bulbs, h('circle', { r: 15, fill: '#fcd34d', stroke: dk, strokeWidth: 2 }), [[-4, -4], [4, -4], [-4, 4], [4, 4]].map((p, i) => h('circle', { key: 'h' + i, cx: p[0], cy: p[1], r: 1.8, fill: dk })));
+};
+
+/* ---------- small shared bits ---------- */
+const MtyBar = ({ dl, tot }) => { const h = React.createElement, rem = Math.max(0, (dl - Date.now()) / 1000), el = Math.max(0, tot - rem); return h('div', { style: { flex: 1, height: 12, borderRadius: 8, background: 'rgba(255,255,255,.14)', overflow: 'hidden' } }, h('div', { key: dl, style: { height: '100%', transformOrigin: 'left', background: 'linear-gradient(90deg,#fbbf24,#e11d48)', animation: 'mtyShrink ' + tot + 's linear forwards', animationDelay: '-' + el + 's' } })); };
+const MtyTm = ({ dl }) => { const l = useLeft(dl); return React.createElement('b', { style: { fontFamily: 'monospace', fontSize: 26, minWidth: 34, textAlign: 'right', color: l <= 5 ? '#f87171' : '#fff' } }, l); };
+const mtyStep = (key, n, first, every) => { const [i, setI] = useState(-1); useEffect(() => { setI(-1); const ts = []; for (let k = 0; k <= n; k++) ts.push(setTimeout(() => setI(k), first + k * every)); return () => ts.forEach(clearTimeout); }, [key]); return i; };
+const mtyBox = { minHeight: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 14, textAlign: 'center', width: '100%', maxWidth: 560, margin: '0 auto', boxSizing: 'border-box' };
+const mtyHead = (t, c, z) => React.createElement('h2', { style: { ...sFont, fontSize: z || 32, color: c || '#fda4af', letterSpacing: '.06em', margin: 0, lineHeight: 1.05 } }, t);
+const mtyMsz = (w, hh, f) => Math.max(90, Math.min(w * (f || .5), hh * .26));
+
+/* ---------- Track for the escape finale (living vs ghosts) ---------- */
+const MtyTrack = ({ board, goal, host }) => {
+    const h = React.createElement, [go, setGo] = useState(false);
+    useEffect(() => { setGo(false); const t = setTimeout(() => setGo(true), 120); return () => clearTimeout(t); }, [board]);
+    const pct = (v) => Math.max(0, Math.min(100, v / goal * 100));
+    const lane = host ? 46 : 36, av = host ? 38 : 28;
+    return h('div', { style: { position: 'relative', width: '100%', padding: '4px 0' } },
+        board.map(p => h('div', { key: p.u, style: { position: 'relative', height: lane, margin: '3px 0', borderRadius: 12, background: p.ghost ? 'rgba(148,163,184,.08)' : 'rgba(34,197,94,.14)', border: '1px solid ' + (p.ghost ? 'rgba(255,255,255,.12)' : 'rgba(74,222,128,.6)') } },
+            h('div', { style: { position: 'absolute', left: 0, right: av + 4, top: 0, bottom: 0 } }, h('div', { style: { position: 'absolute', left: pct(go ? p.pos : (p.from == null ? p.pos : p.from)) + '%', top: (lane - av) / 2, transition: 'left 1.4s cubic-bezier(.3,1.3,.5,1)', width: av, height: av, opacity: p.ghost ? .6 : 1 } }, h(MonsterAvatar, { attributes: p.avatar, size: av }), h('div', { style: { position: 'absolute', right: -6, bottom: -4 } }, p.ghost ? MI.ghost(host ? 20 : 16) : MI.heart(host ? 20 : 16)))),
+            h('div', { style: { position: 'absolute', right: 4, top: 4, bottom: 4, display: 'flex', alignItems: 'center' } }, MI.door(host ? 30 : 22)),
+            h('div', { style: { position: 'absolute', left: 8, top: 0, bottom: 0, display: 'flex', alignItems: 'center', fontWeight: 900, fontSize: host ? 15 : 11, color: p.ghost ? '#cbd5e1' : '#bbf7d0', maxWidth: '40%', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', pointerEvents: 'none', textShadow: '0 1px 3px #000' } }, p.name))));
+};
+
+/* ---------- Question (trivia + final) ---------- */
+const MtyQ = ({ s, send, host, live }) => {
+    const h = React.createElement, [pick, setPick] = useState(null), [w] = useWinW();
+    const fin0 = s.m === 'fq', can = !host && s.canAnswer && (fin0 || !s.ghost) && !s.aud, fin = s.m === 'fq', two = host || w >= 600;
+    const go = (i) => { if (!can || pick !== null) return; setPick(i); mtyTone(660, .08, 'sine', .06); send({ k: fin ? 'fa' : 'a', tid: s.tid, c: i }); };
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 1000 : 560, gap: host ? 18 : 10 } },
+        h('div', { style: { width: '100%', display: 'flex', alignItems: 'center', gap: 10 } }, h('span', { style: { ...sFont, color: '#fda4af', fontSize: host ? 26 : 18, whiteSpace: 'nowrap', letterSpacing: '.08em' } }, fin ? 'ESCAPE ' + s.rn : 'QUESTION ' + s.n), h(MtyBar, { dl: s.dl, tot: s.tot }), h(MtyTm, { dl: s.dl })),
+        fin && h(MtyTrack, { board: s.board, goal: s.goal, host }),
+        s.tag && h('div', { style: { alignSelf: 'center', background: '#be123c', color: '#fff', fontWeight: 900, letterSpacing: '.2em', fontSize: 12, padding: '3px 12px', borderRadius: 99 } }, 'ADULT QUESTION'),
+        h('div', { className: 'mty-pop', style: { width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,.08)', border: '2px solid rgba(253,164,175,.35)', borderRadius: 22, padding: host ? 28 : 16, fontWeight: 900, fontSize: host ? 'clamp(24px,3.4vw,44px)' : 'clamp(18px,5vw,24px)', lineHeight: 1.2 } }, s.q),
+        h('div', { style: { display: 'grid', gridTemplateColumns: two ? '1fr 1fr' : '1fr', gap: 10, width: '100%' } }, s.ch.map((c, i) => h('button', { key: i, className: 'mty-ans', disabled: !can || pick !== null, onClick: () => go(i), style: { background: MTY_ACOL[i], opacity: pick !== null && pick !== i ? .35 : 1, outline: pick === i ? '4px solid #fff' : 'none', fontSize: host ? 'clamp(18px,2.4vw,30px)' : 18, cursor: can ? 'pointer' : 'default' } }, h('span', { style: { width: 34, height: 34, borderRadius: i % 2 ? 17 : 8, background: 'rgba(0,0,0,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', fontSize: 18 } }, 'ABCD'[i]), h('span', { style: { lineHeight: 1.15 } }, c)))),
+        host ? h('div', { style: { fontWeight: 900, fontSize: 24, color: '#a5f3fc' } }, 'Answered: ' + ((live && live.n) || 0) + ' / ' + ((live && live.tot) || 0))
+            : s.ghost ? h('div', { style: { color: '#fda4af', fontWeight: 800 } }, 'You are a ghost. Watch Marty work.')
+                : fin0 && !pick ? h('div', { style: { color: s.ghost ? '#cbd5e1' : '#86efac', fontWeight: 800 } }, s.ghost ? 'You are a GHOST. Pass a living player to steal their life.' : 'You are ALIVE. Do not let a ghost pass you.') : !s.canAnswer ? h('div', { style: { color: '#fda4af', fontWeight: 800 } }, 'Spectating') : pick !== null ? h('div', { className: 'mty-pop', style: { color: '#86efac', fontWeight: 900, fontSize: 18 } }, 'Locked in. Marty is watching...') : null);
+};
+
+/* ---------- Reveal ---------- */
+const MtyReveal = ({ s, host }) => {
+    const h = React.createElement, tot = Math.max(1, (s.counts || []).reduce((a, b) => a + b, 0)), res = s.res || [];
+    const stamp = !host && !s.ghost && s.mine !== -2 ? (s.ok ? ['SAFE', '#22c55e'] : ['DOOMED', '#ef4444']) : null;
+    useEffect(() => { if (stamp) { if (s.ok) mtyHugSfx(); else mtyTone(90, .5, 'sawtooth', .08); } }, [s.tid]);
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 1000 : 560 } },
+        mtyHead('THE ANSWER', '#fcd34d', host ? 40 : 28),
+        h('div', { style: { fontWeight: 800, color: '#e9d5ff', fontSize: host ? 24 : 15 } }, s.q),
+        h('div', { style: { display: 'grid', gridTemplateColumns: host ? '1fr 1fr' : '1fr', gap: 8, width: '100%' } }, s.ch.map((c, i) => { const good = i === s.ans; return h('div', { key: i, className: 'mty-rise', style: { animationDelay: i * .08 + 's', position: 'relative', borderRadius: 16, padding: '10px 12px', background: good ? '#15803d' : 'rgba(255,255,255,.07)', border: '3px solid ' + (good ? '#86efac' : s.mine === i ? '#f87171' : 'rgba(255,255,255,.12)'), opacity: good ? 1 : .7, textAlign: 'left', fontWeight: 800, fontSize: host ? 24 : 16, overflow: 'hidden' } }, h('div', { style: { position: 'absolute', left: 0, top: 0, bottom: 0, width: (s.counts[i] / tot * 100) + '%', background: 'rgba(255,255,255,.12)' } }), h('div', { style: { position: 'relative', display: 'flex', alignItems: 'center', gap: 8 } }, good ? MI.check(host ? 30 : 22) : s.mine === i ? MI.cross(host ? 30 : 22) : h('span', { style: { width: host ? 30 : 22 } }), h('span', { style: { flex: 1 } }, c), h('b', null, s.counts[i]))); })),
+        stamp && h('div', { className: 'mty-pop', style: { ...sFont, fontSize: 46, color: stamp[1], border: '5px solid ' + stamp[1], borderRadius: 14, padding: '2px 22px', transform: 'rotate(-6deg)', letterSpacing: '.1em' } }, stamp[0]),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' } }, res.map(r => h('div', { key: r.u, style: { display: 'flex', flexDirection: 'column', alignItems: 'center', width: host ? 90 : 64, fontWeight: 800, fontSize: host ? 14 : 11, opacity: r.ok ? 1 : .8 } }, h('div', { style: { position: 'relative' } }, h(MonsterAvatar, { attributes: r.avatar, size: host ? 64 : 44 }), h('div', { style: { position: 'absolute', right: -6, bottom: -4 } }, r.ok ? MI.check(host ? 24 : 18) : MI.cross(host ? 24 : 18))), h('span', { style: { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, r.name)))));
+};
+
+/* ---------- Final reveal ---------- */
+const MtyFinReveal = ({ s, host }) => {
+    const h = React.createElement, sw = s.swaps || [];
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 1000 : 560 } }, mtyHead('ESCAPE ' + s.rn, '#fcd34d', host ? 36 : 26),
+        h('div', { style: { fontWeight: 800, color: '#e9d5ff', fontSize: host ? 22 : 14 } }, s.q), h('div', { className: 'mty-pop', style: { background: '#15803d', border: '3px solid #86efac', borderRadius: 16, padding: '8px 18px', fontWeight: 900, fontSize: host ? 30 : 20 } }, s.ch[s.ans]),
+        h(MtyTrack, { board: s.board, goal: s.goal, host }),
+        sw.map((x, i) => h('div', { key: i, className: 'mty-pop', style: { animationDelay: (1.4 + i * .3) + 's', ...sFont, color: '#c4b5fd', fontSize: host ? 28 : 18, display: 'flex', alignItems: 'center', gap: 8 } }, MI.ghost(host ? 30 : 22), x.g + ' steals the life of ' + x.l)),
+        s.you && h('div', { style: { fontWeight: 900, fontSize: 18, color: s.you.ok ? '#86efac' : '#fca5a5' } }, (s.you.swap === 'took' ? 'You stole a life! You are ALIVE. ' : s.you.swap === 'lost' ? 'A ghost stole your life. You are a ghost now. ' : '') + (s.you.ok ? 'Correct! +' + s.you.gain + ' step' + (s.you.gain > 1 ? 's' : '') : 'Wrong. No steps.')));
+};
+
+/* ---------- Generic card ---------- */
+const MtyCard = ({ s, host }) => { const [w, hh] = useWinW(); return React.createElement('div', { style: { ...mtyBox, gap: 14 } }, React.createElement(MartyDoll, { mood: s.mood || 'idle', arms: s.arms || 'pump', size: mtyMsz(w, hh, host ? .3 : .55) }), mtyHead(s.title, '#fda4af', host ? 56 : 34), s.sub && React.createElement('p', { style: { color: '#e9d5ff', fontWeight: 800, fontSize: host ? 26 : 17, margin: 0 } }, s.sub)); };
+
+/* ---------- Wheel scene ---------- */
+const MtyWheelScene = ({ s, uid, host }) => {
+    const h = React.createElement, [w, hh] = useWinW(), [ph, setPh] = useState(0), v = s.victim, me = v.u === uid, mar = s.out === 'marty';
+    useEffect(() => {
+        setPh(0); const ts = [setTimeout(() => setPh(1), MTY_W.intro), setTimeout(() => setPh(2), MTY_W.intro + MTY_W.spin)];
+        let t = 0, k = 0; while (t < MTY_W.spin - 300) { const tt = t; ts.push(setTimeout(() => mtyTone(900 - (tt / MTY_W.spin) * 450, .03, 'square', .035), MTY_W.intro + tt)); t += 70 + Math.pow(t / MTY_W.spin, 2.2) * 520; }
+        ts.push(setTimeout(() => { mar ? mtyChompSfx() : mtySneezeSfx(); }, MTY_W.intro + MTY_W.spin + 900));
+        return () => ts.forEach(clearTimeout);
+    }, [s.tid]);
+    const ws = Math.min(host ? Math.min(w * .36, hh * .5) : w * .8, hh * .4, 380), rot = ph >= 1 ? 360 * 8 + (360 - s.loc) : 0;
+    if (ph >= 2) {
+        const msz = Math.min(host ? hh * .45 : w * .75, hh * .38, 420);
+        return h('div', { style: { ...mtyBox, position: 'relative', overflow: 'hidden', gap: 6 } },
+            mar && h('div', { style: { position: 'absolute', inset: 0, pointerEvents: 'none' } }, [[8, 20, 70], [70, 10, 90], [30, 60, 110], [80, 55, 80], [50, 30, 140], [15, 75, 60]].map((p, i) => h('div', { key: i, style: { position: 'absolute', left: p[0] + '%', top: p[1] + '%', width: p[2], height: p[2], borderRadius: '50% 40% 55% 45%', background: '#b91c1c', animation: 'mtySplat .5s ease-out ' + (1.1 + i * .12) + 's both', opacity: 0 } })), [10, 28, 47, 66, 85].map((x, i) => h('div', { key: 'd' + i, style: { position: 'absolute', left: x + '%', top: 0, width: 12, height: 90 + i * 26, borderRadius: 8, background: '#dc2626', transformOrigin: 'top', animation: 'mtyDrip 1.4s ease-out ' + (1.3 + i * .15) + 's both', transform: 'scaleY(0)' } }))),
+            mtyHead(mar ? 'CHOMP!' : 'ACHOO!', mar ? '#ef4444' : '#fb7185', host ? 64 : 44),
+            h('div', { style: { position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' } },
+                h('div', { style: { animation: mar ? 'none' : 'mtyShake .5s ease-in-out 3', transformOrigin: 'bottom center' } }, h(MartyDoll, { mood: mar ? 'chomp' : 'sneeze', arms: mar ? 'up' : 'down', bleed: mar, hives: !mar, size: msz * .8, bob: false })),
+                h('div', { style: { marginTop: -msz * .32, animation: mar ? 'mtySquish 1.1s ease-in .9s forwards' : 'mtyPop .6s ease-out .8s both', zIndex: 3 } }, h(MonsterAvatar, { attributes: v.avatar, size: Math.min(110, msz * .35) }))),
+            h('div', { className: 'mty-pop', style: { animationDelay: '1.6s', position: 'relative', zIndex: 2, fontWeight: 900, fontSize: host ? 34 : 22, color: '#fff' } }, mar ? (me ? 'Marty ate YOU.' : v.name + ' got eaten.') : (me ? 'Shrimp! Marty\'s allergy saved YOU!' : 'Shrimp allergy! ' + v.name + ' lives!')),
+            h('div', { style: { fontWeight: 700, color: '#fda4af', position: 'relative', zIndex: 2 } }, mar ? 'Marty gets the wheel win.' : 'Marty is sneezing too hard to bite.'));
+    }
+    const msz = Math.min(w * (host ? .22 : .42), hh * .22);
+    return h('div', { style: { ...mtyBox, gap: 8 } },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } }, h(MonsterAvatar, { attributes: v.avatar, size: host ? 64 : 46 }), h('div', { style: { fontWeight: 900, fontSize: host ? 34 : 20, textAlign: 'left', lineHeight: 1.1 } }, me ? 'You face the wheel' : v.name + ' faces the wheel')),
+        h('div', { style: { position: 'relative', width: ws, height: ws, marginTop: 14 } },
+            h('div', { style: { width: '100%', height: '100%', transform: 'rotate(' + rot + 'deg)', transition: ph >= 1 ? 'transform ' + (MTY_W.spin / 1000 - .3) + 's cubic-bezier(.08,.7,.1,1)' : 'none' } }, h(MtyWheelFace)),
+            h('svg', { viewBox: '-12 0 24 30', width: ws * .13, height: ws * .15, style: { position: 'absolute', left: '50%', top: -ws * .05, transform: 'translateX(-50%)', zIndex: 3 } }, h('path', { d: 'M-10 2h20L0 28z', fill: '#fcd34d', stroke: '#3b2a1a', strokeWidth: 2.5, strokeLinejoin: 'round' }))),
+        h('div', { style: { display: 'flex', gap: 12, fontWeight: 900, fontSize: host ? 18 : 12, flexWrap: 'wrap', justifyContent: 'center' } }, h('span', { style: { background: '#9f1239', borderRadius: 99, padding: '3px 12px' } }, 'MARTY 90%: you get eaten'), h('span', { style: { background: '#e11d48', borderRadius: 99, padding: '3px 12px', display: 'inline-flex', alignItems: 'center', gap: 4 } }, MI.shrimp(16), 'SHRIMP 10%: you live')),
+        h(MartyDoll, { mood: 'idle', arms: ph === 0 ? 'pump' : 'up', size: msz, bob: true }),
+        h('div', { style: { fontWeight: 800, color: '#fda4af', fontSize: host ? 22 : 15 } }, ph === 0 ? 'Marty winds up the wheel...' : 'Round and round...'));
+};
+
+/* ---------- Fate (hugs and chomps) ---------- */
+const MtyFate = ({ s, uid, host }) => {
+    const h = React.createElement, [w, hh] = useWinW(), list = s.list || [], n = list.length, step = mtyStep(s.tid, n, 1300, 2000), cur = step >= 0 && step < n ? list[step] : null;
+    useEffect(() => { if (cur) { if (cur.live) mtyHugSfx(); else mtyChompSfx(); } }, [step]);
+    const msz = Math.min(host ? hh * .34 : w * .55, hh * .26);
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 1100 : 560, gap: 10 } }, mtyHead(s.title || 'JUDGMENT', '#fda4af', host ? 44 : 28),
+        h('div', { style: { position: 'relative' } }, h(MartyDoll, { mood: cur ? (cur.live ? 'happy' : 'chomp') : step >= n && n ? 'idle' : 'idle', arms: cur ? (cur.live ? 'hug' : 'up') : 'pump', bleed: !!cur && !cur.live, size: msz }), cur && cur.live && [0, 1, 2].map(i => h('div', { key: step + '-' + i, style: { position: 'absolute', left: 30 + i * 30 + '%', top: '20%', animation: 'mtyHeart 1.6s ease-out ' + i * .25 + 's both', opacity: 0 } }, MI.heart(28)))),
+        h('div', { style: { fontWeight: 900, fontSize: host ? 28 : 18, minHeight: 28, color: cur ? (cur.live ? '#86efac' : '#fca5a5') : '#e9d5ff' } }, cur ? (cur.live ? 'Marty hugs ' + cur.name : 'Marty chomps ' + cur.name) : step >= n && n ? s.why : 'Marty looks at the losers...'),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(' + (host ? 130 : 92) + 'px,1fr))', gap: 10, width: '100%' } }, list.map((p, i) => { const act = step === i, done = step > i, dead = !p.live; return h('div', { key: p.u, style: { position: 'relative', borderRadius: 16, padding: 8, background: done || act ? (dead ? 'rgba(127,29,29,.5)' : 'rgba(21,128,61,.4)') : 'rgba(255,255,255,.07)', border: '3px solid ' + (act ? '#fcd34d' : done ? (dead ? '#ef4444' : '#4ade80') : 'rgba(255,255,255,.12)'), fontWeight: 900, fontSize: host ? 18 : 13, transform: act ? 'scale(1.08)' : 'scale(1)', transition: 'all .3s', animation: done && !dead ? 'mtyGlow 1.6s infinite' : 'none', opacity: done && dead ? .7 : 1 } },
+            h('div', { style: { animation: act && dead ? 'mtySquish 1.2s ease-in .5s forwards' : 'none', display: 'flex', justifyContent: 'center' } }, h(MonsterAvatar, { attributes: p.avatar, size: host ? 80 : 56 })),
+            done && dead && h('div', { style: { position: 'absolute', left: '15%', right: '15%', top: '32%', height: 22, borderRadius: 12, background: '#b91c1c' } }),
+            h('div', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, p.name + (p.u === uid ? ' (YOU)' : '')),
+            done && h('div', { className: 'mty-pop', style: { color: dead ? '#fca5a5' : '#86efac', fontSize: host ? 16 : 11, letterSpacing: '.1em' } }, dead ? 'EATEN' : 'HUGGED')); })));
+};
+
+/* ---------- End ---------- */
+const MtyEnd = ({ s, uid, host, goBack }) => {
+    const h = React.createElement, [w, hh] = useWinW(), win = s.winner, mineWin = win && win.u === uid, all = s.all || [];
+    useEffect(() => { if (mineWin) { try { bnConfetti(50); } catch (e) { } mtyHugSfx(); } else mtyChompSfx(); }, []);
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 900 : 560 } },
+        h(MartyDoll, { mood: win ? 'sad' : 'happy', arms: win ? 'down' : 'up', bleed: !win, size: Math.min(host ? hh * .3 : w * .4, hh * .22) }),
+        win ? h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 } }, Ic('crown', host ? 72 : 56), h('h2', { className: 'sweep-text', style: { ...sFont, fontSize: host ? 64 : 38, margin: 0 } }, win.name + ' ESCAPED'), h(MonsterAvatar, { attributes: win.avatar, size: host ? 110 : 80 }), h('div', { style: { color: '#fcd34d', fontWeight: 900 } }, win.how))
+            : h('div', null, mtyHead('MARTY WINS', '#ef4444', host ? 64 : 40), h('div', { style: { color: '#fda4af', fontWeight: 800, marginTop: 6 } }, 'Everyone died before the escape. Nobody gets away.')),
+        h('div', { style: { fontWeight: 800, color: '#e9d5ff' } }, mineWin ? 'You beat Marty.' : 'You placed #' + (all.findIndex(p => p.u === uid) + 1)),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, width: '100%' } }, all.map((p, i) => h('div', { key: p.u, className: 'mty-rise', style: { animationDelay: Math.min(i, 10) * .08 + 's', display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px', borderRadius: 14, background: p.u === uid ? 'rgba(225,29,72,.35)' : 'rgba(255,255,255,.07)', border: i === 0 && win ? '2px solid #fcd34d' : '1px solid rgba(255,255,255,.15)', fontWeight: 800 } }, h('span', { style: { width: 26, color: i === 0 ? '#fcd34d' : '#c084fc' } }, i + 1), h(MonsterAvatar, { attributes: p.avatar, size: 38 }), h('span', { style: { flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, p.name), h('span', { style: { fontSize: 12, color: '#fda4af', textAlign: 'right' } }, p.fate), h('span', { style: { fontSize: 13, color: '#a5f3fc', minWidth: 56, textAlign: 'right' } }, p.score + ' pts')))),
+        host && h('div', { style: { display: 'flex', gap: 14, marginTop: 10 } }, h('button', { onClick: () => window.location.reload(), style: sBtn('#be123c', { minHeight: 60, fontSize: 22, padding: '10px 30px' }) }, 'Play Again'), h('button', { onClick: goBack, style: sBtn('#4b5563', { minHeight: 60, fontSize: 22, padding: '10px 30px' }) }, 'Menu')));
+};
+/* ================= MARTY: Math Meltpot generator (host only, so answers never reach clients) ================= */
+const mtyMath = () => {
+    const R = (a, b) => a + mtyRand(b - a + 1); let q, a;
+    if (Math.random() < .16) {
+        const k = mtyRand(6);
+        if (k === 0) { const x = R(12, 29), y = R(6, 19); q = x + ' \u00D7 ' + y; a = x * y; }
+        else if (k === 1) { const x = R(120, 899), y = R(120, 899); q = x + ' + ' + y; a = x + y; }
+        else if (k === 2) { const x = R(500, 999), y = R(120, 480); q = x + ' \u2212 ' + y; a = x - y; }
+        else if (k === 3) { const y = R(3, 9), z = R(12, 40); q = (y * z) + ' \u00F7 ' + y; a = z; }
+        else if (k === 4) { const x = R(11, 25); q = x + ' squared'; a = x * x; }
+        else { const p = [10, 20, 25, 50][mtyRand(4)], x = R(4, 30) * 20; q = p + '% of ' + x; a = p * x / 100; }
+    } else {
+        const k = mtyRand(4);
+        if (k === 0) { const x = R(6, 49), y = R(6, 49); q = x + ' + ' + y; a = x + y; }
+        else if (k === 1) { const x = R(30, 99), y = R(5, 29); q = x + ' \u2212 ' + y; a = x - y; }
+        else if (k === 2) { const x = R(2, 12), y = R(2, 12); q = x + ' \u00D7 ' + y; a = x * y; }
+        else { const y = R(2, 9), z = R(2, 12); q = (y * z) + ' \u00F7 ' + y; a = z; }
+    }
+    const set = new Set([a]), offs = [1, -1, 2, -2, 10, -10, 3, -3, 5, -5, 20, -20, Math.max(2, Math.round(a * .1)), -Math.max(2, Math.round(a * .1))];
+    let tries = 0; while (set.size < 4 && tries++ < 60) { const v = a + offs[mtyRand(offs.length)]; if (v >= 0 && v !== a) set.add(v); }
+    let f = 7; while (set.size < 4) set.add(a + (f += 7));
+    const ch = bnShuffle([...set].map(String));
+    return { q, ch, ans: ch.indexOf(String(a)) };
+};
+
+/* ================= MARTY: Stitch Run (deterministic, always-possible runner) =================
+   Physics: speed 8.6 u/s, jump airtime .5s => 4.3u. Every obstacle is narrower than what one jump clears with
+   >= .15s of slack, and every pattern is separated by >= 7u of flat ground. The view always shows 15 world units
+   across (portrait or landscape), so nobody sees less of the track. */
+const MTYD = { v: 8.6, g: 64, jv: 16, W: 15, px: 3.2, hw: .3, minH: 7.5 };
+const mtyRng = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mtyLevel = (seed, len) => {
+    const r = mtyRng(seed), o = []; let x = 22;
+    while (x < len) {
+        const prog = Math.min(1, x / len), k = r(); let pw;
+        if (k < .4) { const n = (prog > .15 && r() < .3 + .3 * prog) ? 2 : 1; for (let i = 0; i < n; i++) o.push({ t: 's', x: x + i, w: 1 }); pw = n; }
+        else if (k < .7) { const w = 1 + r() * .6; o.push({ t: 'b', x, w, h: 1 }); pw = w; }
+        else { const w = 1.6 + r() * .7; o.push({ t: 'p', x, w }); pw = w; }
+        x += pw + 11 - 3.8 * prog + r() * 2.6;
+    }
+    return o;
+};
+const mtyDashStep = (P, dt, obs, hold) => {
+    const D = MTYD; P.x += D.v * dt; P.t += dt; if (hold) P.buf = .12;
+    if (P.buf > 0 && (P.on || P.coy > 0)) { P.vy = D.jv; P.on = false; P.coy = 0; P.buf = 0; }
+    P.buf = Math.max(0, P.buf - dt);
+    const wasOn = P.on; P.on = false; P.vy -= D.g * dt; P.y += P.vy * dt;
+    const L = P.x - D.hw, Rr = P.x + D.hw; let inPit = false;
+    while (P.i0 < obs.length && obs[P.i0].x + obs[P.i0].w < P.x - 3) P.i0++;
+    for (let i = P.i0; i < obs.length; i++) {
+        const o = obs[i]; if (o.x > P.x + 3) break;
+        if (o.t === 's') { if (Math.abs(P.x - (o.x + .5)) < .5 + D.hw - .05 && P.y < .7) { P.dead = 'spike'; return; } }
+        else if (o.t === 'b') { if (Rr > o.x && L < o.x + o.w) { if (P.y < o.h - .22) { P.dead = 'block'; return; } if (P.vy <= 0 && P.y <= o.h) { P.y = o.h; P.vy = 0; P.on = true; } } }
+        else if (L > o.x && Rr < o.x + o.w) inPit = true;
+    }
+    if (!P.on && !inPit && P.y <= 0 && P.vy <= 0) { if (P.y > -.3) { P.y = 0; P.vy = 0; P.on = true; } else { P.dead = 'pit'; return; } }
+    if (inPit && !P.on && P.y < -1.5) { P.dead = 'pit'; return; }
+    if (wasOn && !P.on && P.vy <= 0) P.coy = .09; else if (P.on) P.coy = 0; else P.coy = Math.max(0, P.coy - dt);
+    if (P.on) { P.rot = Math.round(P.rot / (Math.PI / 2)) * (Math.PI / 2); } else P.rot += 6.2 * dt;
+};
+const MtyDashRun = ({ s, send }) => {
+    const h = React.createElement, cv = useRef(), hud = useRef(), big = useRef();
+    useEffect(() => {
+        const c = cv.current, ctx = c.getContext('2d'), D = MTYD, cap = s.cap, startAt = s.dl + 300 - (cap + 3) * 1000, obs = mtyLevel(s.seed, cap * D.v + 70), STEP = 1 / 120;
+        const P = { x: 0, y: 0, vy: 0, on: true, coy: 0, buf: 0, rot: 0, t: 0, dead: false, i0: 0 };
+        let raf = 0, live = true, hold = false, W = 0, H = 0, u = 1, gy = 0, bg = null, acc = 0, last = performance.now(), parts = [], sent = false, lastDp = 0, lastTxt = '', doneT = 0;
+        const size = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); u = Math.min(W / D.W, H / D.minH); gy = Math.round(H * .66); bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1a0b3b'); bg.addColorStop(.7, '#5b1a6e'); bg.addColorStop(1, '#9f1239'); };
+        size(); window.addEventListener('resize', size);
+        const down = (e) => { hold = true; P.buf = .12; try { e.preventDefault(); } catch (er) { } }, up = () => { hold = false; };
+        const kd = (e) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w') { hold = true; P.buf = .12; e.preventDefault(); } }, ku = (e) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w') hold = false; };
+        c.addEventListener('pointerdown', down); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+        const report = (ok) => { if (sent) return; sent = true; send({ k: 'dd', tid: s.tid, t: +Math.min(cap, P.t).toFixed(2), ok }); };
+        const burst = () => { for (let i = 0; i < 14; i++) parts.push({ x: P.x, y: P.y + .4, vx: (Math.random() - .3) * 7, vy: Math.random() * 9 + 2, c: i % 3 ? '#e0b97d' : '#dc2626', a: 1 }); };
+        const text = (t) => { if (t !== lastTxt && big.current) { big.current.textContent = t; lastTxt = t; } };
+        const draw = () => {
+            const camX = P.x - D.px; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 6; i++) { const m = W + 300, px = ((i * 190 - camX * u * .25) % m + m) % m - 150; ctx.beginPath(); ctx.arc(px, gy - u * (1.5 + (i % 3)), u * (3 + (i % 3)), 0, 6.3); ctx.fill(); }
+            ctx.fillStyle = 'rgba(253,230,138,.55)'; for (let i = 0; i < 9; i++) { const m = W + 100, px = ((i * 97 - camX * u * .5) % m + m) % m - 50; ctx.beginPath(); ctx.arc(px, gy * (.15 + (i * .37) % .6), 3 + (i % 3), 0, 6.3); ctx.fill(); }
+            ctx.fillStyle = '#4c1d95'; ctx.fillRect(0, gy, W, H - gy); ctx.fillStyle = '#a78bfa'; ctx.fillRect(0, gy, W, 4);
+            ctx.fillStyle = '#ddd6fe'; for (let wx = Math.floor(camX / .8) * .8; wx < camX + W / u + 1; wx += .8) ctx.fillRect((wx - camX) * u, gy + u * .3, u * .4, 3);
+            for (const o of obs) { if (o.x + o.w < camX - 1) continue; if (o.x > camX + W / u + 1) break; const sx = (o.x - camX) * u; if (o.t === 'p') { ctx.fillStyle = '#0a0418'; ctx.fillRect(sx, gy, o.w * u, H - gy); ctx.fillStyle = '#a78bfa'; ctx.fillRect(sx - 2, gy, 4, u * .5); ctx.fillRect(sx + o.w * u - 2, gy, 4, u * .5); }
+                else if (o.t === 's') { ctx.fillStyle = '#e5e7eb'; ctx.beginPath(); ctx.moveTo(sx, gy); ctx.lineTo(sx + u * .5, gy - u); ctx.lineTo(sx + u, gy); ctx.fill(); ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(sx + u * .5, gy - u * .28, u * .09, 0, 6.3); ctx.fill(); ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(sx + u * .5, gy - u, u * .09, 0, 6.3); ctx.fill(); }
+                else { ctx.fillStyle = '#f59e0b'; ctx.fillRect(sx, gy - u, o.w * u, u); ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.strokeRect(sx + 1, gy - u + 1, o.w * u - 2, u - 2); ctx.fillStyle = '#78350f'; for (let bx = .5; bx < o.w; bx += 1) { ctx.beginPath(); ctx.arc(sx + bx * u, gy - u * .5, u * .16, 0, 6.3); ctx.fill(); } } }
+            if (P.dead === false || P.dead === undefined || P.dead) { }
+            if (!P.dead) { ctx.save(); ctx.translate(D.px * u, gy - (P.y + .4) * u); ctx.rotate(P.rot); const z = u * .8; ctx.fillStyle = '#e0b97d'; ctx.fillRect(-z / 2, -z / 2, z, z); ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 3; ctx.strokeRect(-z / 2, -z / 2, z, z); ctx.fillStyle = '#3b2a1a'; ctx.beginPath(); ctx.arc(-z * .2, -z * .1, z * .13, 0, 6.3); ctx.fill(); ctx.beginPath(); ctx.moveTo(z * .1, -z * .22); ctx.lineTo(z * .34, z * .02); ctx.moveTo(z * .34, -z * .22); ctx.lineTo(z * .1, z * .02); ctx.stroke(); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(-z * .28, z * .24); ctx.lineTo(z * .28, z * .24); ctx.stroke(); ctx.restore(); }
+            for (const p of parts) { ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = p.c; ctx.fillRect((p.x - camX) * u - 4, gy - p.y * u - 4, 8, 8); } ctx.globalAlpha = 1;
+        };
+        const frame = (now) => {
+            if (!live) return; raf = requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; const rn = Date.now() >= startAt;
+            if (!rn) text(String(Math.max(1, Math.ceil((startAt - Date.now()) / 1000)))); else if (!P.dead && !doneT) { if (lastTxt !== '') text(''); }
+            if (rn && !P.dead && !doneT) { acc += dt; while (acc >= STEP) { mtyDashStep(P, STEP, obs, hold); acc -= STEP; if (P.dead || P.t >= cap) break; } if (P.dead) { burst(); mtyChompSfx(); text('SPLAT'); doneT = Date.now(); report(false); } else if (P.t >= cap) { doneT = Date.now(); P.t = cap; text('SURVIVED'); mtyHugSfx(); report(true); } if (hud.current) { const l = Math.max(0, Math.ceil(cap - P.t)); if (hud.current.textContent !== String(l)) hud.current.textContent = l; } }
+            if (parts.length) { for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 30 * dt; p.a -= dt * 1.2; } parts = parts.filter(p => p.a > 0); }
+            if (Date.now() - lastDp > 650) { lastDp = Date.now(); if (rn) send({ k: 'dp', tid: s.tid, x: +P.x.toFixed(1), dead: !!P.dead }); }
+            draw();
+        };
+        raf = requestAnimationFrame(frame);
+        return () => { live = false; cancelAnimationFrame(raf); window.removeEventListener('resize', size); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); };
+    }, [s.tid]);
+    return h('div', { style: { position: 'fixed', inset: 0, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', background: '#1a0b3b' } },
+        h('canvas', { ref: cv, style: { display: 'block', touchAction: 'none' } }),
+        h('div', { style: { position: 'absolute', left: 12, top: 'calc(10px + env(safe-area-inset-top,0px))', ...sFont, color: '#fda4af', fontSize: 22, letterSpacing: '.1em', pointerEvents: 'none' } }, 'STITCH RUN'),
+        h('div', { ref: hud, style: { position: 'absolute', right: 14, top: 'calc(6px + env(safe-area-inset-top,0px))', ...sFont, color: '#fff', fontSize: 38, pointerEvents: 'none' } }, s.cap),
+        h('div', { ref: big, style: { position: 'absolute', left: 0, right: 0, top: '22%', textAlign: 'center', ...sFont, fontSize: 'min(26vw,120px)', color: '#fff', textShadow: '0 4px 20px #000', pointerEvents: 'none' } }, ''),
+        h('div', { style: { position: 'absolute', left: 0, right: 0, bottom: 'calc(14px + env(safe-area-inset-bottom,0px))', textAlign: 'center', color: '#e9d5ff', fontWeight: 800, fontSize: 14, pointerEvents: 'none', opacity: .85 } }, 'Tap to jump. Hold to keep jumping. Last one alive lives. If everyone survives, everyone dies.'));
+};
+
+/* ---------- dash / melt scenes ---------- */
+const MtyRaceBars = ({ rows, host, max, label }) => { const h = React.createElement; return h('div', { style: { width: '100%', display: 'flex', flexDirection: 'column', gap: 6 } }, rows.map(r => h('div', { key: r.u, style: { display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: host ? 18 : 13 } }, h(MonsterAvatar, { attributes: r.avatar, size: host ? 44 : 32 }), h('span', { style: { width: host ? 120 : 76, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, r.name), h('div', { style: { flex: 1, height: host ? 18 : 12, borderRadius: 9, background: 'rgba(255,255,255,.12)', overflow: 'hidden' } }, h('div', { style: { height: '100%', width: Math.min(100, r.v / max * 100) + '%', background: r.dead ? '#6b7280' : 'linear-gradient(90deg,#fbbf24,#e11d48)', transition: 'width .6s linear' } })), h('b', { style: { minWidth: 40, textAlign: 'right' } }, label(r))))); };
+const MtyDash = ({ s, send, host, live, uid }) => {
+    const h = React.createElement, [w, hh] = useWinW();
+    if (!host && s.you && !s.ghost) return h(MtyDashRun, { key: s.tid, s, send });
+    const dp = (live && live.dp) || {}, rows = (s.diers || []).map(d => ({ ...d, v: ((dp[d.u] && dp[d.u].x) || 0), dead: dp[d.u] && dp[d.u].dead }));
+    return h('div', { style: { ...mtyBox, maxWidth: host ? 900 : 560 } }, mtyHead('STITCH RUN', '#fda4af', host ? 56 : 36), h('p', { style: { color: '#e9d5ff', fontWeight: 800, margin: 0, fontSize: host ? 24 : 15 } }, 'The losers run the same endless track on their own phones. Last one alive lives. If everyone survives, everyone dies.'),
+        h(MartyDoll, { mood: 'idle', arms: 'pump', size: mtyMsz(w, hh, host ? .22 : .4) }),
+        h(MtyRaceBars, { rows, host, max: MTYD.v * s.cap, label: r => Math.round(r.v / MTYD.v) + 's' }),
+        h('div', { style: { color: '#fda4af', fontWeight: 800 } }, host ? 'Live progress' : 'Watching: ' + (s.diers || []).map(d => d.name).join(', ')));
+};
+const MtyMelt = ({ s, send, host, live }) => {
+    const h = React.createElement, [w, hh] = useWinW(), [busy, setBusy] = useState(false), [fl, setFl] = useState(null), [lock, setLock] = useState(0), [, tick] = useState(0), left = useLeft(s.dl);
+    const you = !host && s.you && !s.ghost;
+    useEffect(() => { if (s.qi == null) return; setBusy(false); if (s.ok === true) { setFl('#22c55e'); mtyTone(880, .08, 'sine', .06); } else if (s.ok === false) { setFl('#ef4444'); mtyTone(130, .2, 'sawtooth', .07); setLock(Date.now() + 1100); } const t = setTimeout(() => setFl(null), 350); return () => clearTimeout(t); }, [s.qi]);
+    useEffect(() => { if (lock > Date.now()) { const t = setTimeout(() => tick(x => x + 1), lock - Date.now() + 30); return () => clearTimeout(t); } }, [lock]);
+    if (you) {
+        const locked = busy || Date.now() < lock || left <= 0;
+        return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', gap: 10 } }, h('div', { style: { width: '100%', display: 'flex', alignItems: 'center', gap: 10 } }, h('span', { style: { ...sFont, color: '#fda4af', fontSize: 18, whiteSpace: 'nowrap' } }, 'MATH MELTPOT'), h(MtyBar, { dl: s.dl, tot: s.tot }), h(MtyTm, { dl: s.dl })),
+            h('div', { style: { ...sFont, fontSize: 30, color: '#fcd34d' } }, 'SOLVED ' + (s.sc || 0)),
+            h('div', { style: { width: '100%', boxSizing: 'border-box', borderRadius: 22, padding: '26px 10px', background: 'rgba(255,255,255,.08)', border: '4px solid ' + (fl || 'rgba(253,164,175,.35)'), ...sFont, fontSize: 'clamp(34px,10vw,58px)', transition: 'border-color .2s' } }, left <= 0 ? 'TIME' : s.q),
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, width: '100%' } }, (s.ch || []).map((c, i) => h('button', { key: s.qi + '-' + i, className: 'mty-ans', disabled: locked, onClick: () => { if (locked) return; setBusy(true); send({ k: 'ma', tid: s.tid, qi: s.qi, c: i }); }, style: { background: MTY_ACOL[i], justifyContent: 'center', fontSize: 'clamp(24px,7vw,34px)', minHeight: 84, opacity: locked ? .55 : 1 } }, c))),
+            h('div', { style: { color: Date.now() < lock ? '#fca5a5' : '#c4b5fd', fontWeight: 800, minHeight: 22 } }, Date.now() < lock ? 'Wrong! Cooling off...' : 'Most solved lives. A tie for first and everyone dies.'));
+    }
+    const rows = ((live && live.ms) || (s.diers || []).map(d => ({ ...d, sc: 0 }))).map(r => ({ ...r, v: r.sc }));
+    return h('div', { style: { ...mtyBox, maxWidth: host ? 900 : 560 } }, mtyHead('MATH MELTPOT', '#fda4af', host ? 56 : 36), h('p', { style: { color: '#e9d5ff', fontWeight: 800, margin: 0, fontSize: host ? 24 : 15 } }, 'The losers solve as many sums as they can. The top solver lives. A tie for first means Marty eats everyone.'),
+        h('div', { style: { display: 'flex', alignItems: 'flex-end', gap: 10 } }, h(MartyDoll, { mood: 'idle', arms: 'pump', size: mtyMsz(w, hh, host ? .22 : .38) }), h('svg', { viewBox: '0 0 120 100', width: mtyMsz(w, hh, .3) * .9 }, h('path', { d: 'M10 30h100v20q0 40-50 44Q10 90 10 50z', fill: '#57534e', stroke: '#1c1917', strokeWidth: 4 }), h('rect', { x: 4, y: 24, width: 112, height: 12, rx: 6, fill: '#78716c', stroke: '#1c1917', strokeWidth: 3 }), [30, 60, 88].map((x, i) => h('circle', { key: i, cx: x, cy: 14, r: 7, fill: '#fb7185', opacity: .8, style: { animation: 'mtyHeart 1.6s ease-out ' + i * .5 + 's infinite' } })))),
+        h('div', { style: { width: '100%', display: 'flex', alignItems: 'center', gap: 10 } }, h(MtyBar, { dl: s.dl, tot: s.tot }), h(MtyTm, { dl: s.dl })),
+        h(MtyRaceBars, { rows, host, max: Math.max(5, ...rows.map(r => r.v)), label: r => r.v }),
+        h('div', { style: { color: '#fda4af', fontWeight: 800 } }, host ? 'Live scores' : 'Watching: ' + (s.diers || []).map(d => d.name).join(', ')));
+};
+
+/* ================= MARTY: dispatcher (used by phones AND the host screen) ================= */
+const MtyView = ({ s, uid, send, host, live, goBack }) => {
+    const h = React.createElement;
+    switch (s.m) {
+        case 'card': return h(MtyCard, { key: s.tid, s, host });
+        case 'q': case 'fq': return h(MtyQ, { key: s.tid, s, send, host, live });
+        case 'rv': return h(MtyReveal, { key: s.tid, s, host });
+        case 'fr': return h(MtyFinReveal, { key: s.tid, s, host });
+        case 'wheel': return h(MtyWheelScene, { key: s.tid, s, uid, host });
+        case 'melt': return h(MtyMelt, { key: s.tid, s, send, host, live });
+        case 'dash': return h(MtyDash, { key: s.tid, s, send, host, live, uid });
+        case 'fate': return h(MtyFate, { key: s.tid, s, uid, host });
+        case 'end': return h(MtyEnd, { s, uid, host, goBack });
+        default: return h(MtyCard, { s: { title: s.msg || 'Hang tight...', mood: 'idle', arms: 'down' }, host });
+    }
+};
+const MartyClient = () => {
+    const h = React.createElement, [s, setS] = useState(null);
+    const uid = (() => { try { return localStorage.getItem('blersjda_uid'); } catch (e) { return ''; } })();
+    const send = (o) => { try { window.__bConn && window.__bConn.send({ type: 'M_SUB', userId: uid, ...o }); } catch (e) { } };
+    useEffect(() => {
+        const f = (e) => { const d = e.detail || {}, ty = d.type; if (ty === 'M_S') { if (d.m === 'mq') setS(p => p && p.m === 'melt' && p.tid === d.tid ? { ...p, q: d.q, ch: d.ch, qi: d.qi, sc: d.sc, ok: d.ok } : p); else setS({ ...d, dl: Date.now() + (d.t || 0) * 1000 - 300 }); } else if (ty === 'STATE_WAITING' || ty === 'KICKED' || ty === 'LOBBY_JOINED') setS(null); };
+        window.addEventListener('bl-host-msg', f); return () => window.removeEventListener('bl-host-msg', f);
+    }, []);
+    if (!s) return null;
+    return ReactDOM.createPortal(h('div', { className: 's-ovl', style: { position: 'fixed', inset: 0, zIndex: 60, overflowY: s.m === 'dash' && s.you && !s.ghost ? 'hidden' : 'auto', overflowX: 'hidden', background: 'radial-gradient(circle at 50% 0%,#4c0519 0%,#0f0a29 72%)', color: '#fff', WebkitOverflowScrolling: 'touch' } }, h(MtyView, { s, uid, send })), document.body);
+};
+
+/* ---------- history viewer panel ---------- */
+const MartyPanel = ({ g }) => {
+    const h = React.createElement, M = g.marty; if (!M) return null; const pn = (u) => { const p = g.players.find(x => x.userId === u); return p ? p.name : '?'; };
+    const card = { background: 'rgba(0,0,0,.4)', border: '1px solid rgba(255,255,255,.15)', borderRadius: 16, padding: 14, textAlign: 'left' };
+    return h('div', { className: 'w-full mb-12', style: { display: 'flex', flexDirection: 'column', gap: 14 } },
+        h('h3', { className: 'text-3xl font-black uppercase tracking-widest', style: { textAlign: 'center', color: '#fb7185' } }, 'Marty Stats' + (M.winner ? '' : ' - Marty Won')),
+        h('div', { style: { ...card, overflowX: 'auto' } }, h('table', { style: { width: '100%', fontWeight: 700, fontSize: 14 } }, h('thead', null, h('tr', { style: { color: '#f9a8d4', textAlign: 'left' } }, ['Player', 'Pts', 'Right', 'Death games', 'Survived', 'Final step', 'Result'].map(c => h('th', { key: c, style: { padding: '4px 8px' } }, c)))),
+            h('tbody', null, g.players.map(p => { const s = (M.stats || {})[p.userId] || {}; return h('tr', { key: p.userId, style: { borderTop: '1px solid #fff2' } }, [p.name, p.score, s.c || 0, s.d || 0, s.sv || 0, s.steps == null ? '-' : s.steps, s.fate || ''].map((c, i) => h('td', { key: i, style: { padding: '4px 8px' } }, c))); })))),
+        (M.rounds || []).map((r, i) => h('div', { key: i, style: card }, h('div', { style: { fontWeight: 900, color: '#fb7185' } }, 'QUESTION ' + r.n + (r.adult ? ' (adult)' : '')), h('div', { style: { fontWeight: 800 } }, r.q), h('div', { style: { color: '#86efac', fontSize: 13, fontWeight: 800 } }, 'Answer: ' + r.ans), h('div', { style: { fontSize: 12, color: '#a5f3fc', fontWeight: 700 } }, 'Right: ' + (r.res.filter(x => x.ok).map(x => pn(x.u)).join(', ') || 'nobody') + ' | Wrong: ' + (r.res.filter(x => !x.ok).map(x => pn(x.u)).join(', ') || 'nobody')),
+            r.death && h('div', { style: { marginTop: 4, fontSize: 13, color: '#fca5a5', fontWeight: 800 } }, r.death.t === 'wheel' ? 'Wheel: ' + pn(r.death.v) + (r.death.out === 'shrimp' ? ' lived (Shrimp)' : ' was eaten') : (r.death.t === 'melt' ? 'Math Meltpot' : 'Stitch Run') + ': ' + (r.death.why || '')))),
+        (M.final || []).length > 0 && h('div', { style: card }, h('div', { style: { fontWeight: 900, color: '#fcd34d', marginBottom: 6 } }, 'THE ESCAPE'), M.final.map((r, i) => h('div', { key: i, style: { fontSize: 13, fontWeight: 700, marginBottom: 4 } }, 'Q' + (i + 1) + ': ' + r.q + ' (' + r.ans + ') - ' + r.res.map(x => pn(x.u) + ' ' + (x.ok ? '+' : '') + x.pos).join(', ') + (r.swaps.length ? ' | ' + r.swaps.map(x => pn(x.g) + ' stole ' + pn(x.l) + "'s life").join(', ') : '')))));
+};
+/* ================= MARTY: host ================= */
+const MTY_T = { q: 20, rv: 7, wheel: MTY_W.total, melt: 30, dashPre: 4, dashCap: 32, fq: 12, fr: 7 };
+const MartyHost = ({ goBack, onGames }) => {
+    const h = React.createElement;
+    const [roomCode, setRoomCode] = useState(''), [players, setPlayers] = useState([]), [audience, setAudience] = useState([]), [tts, setTts] = useState(true), [fam, setFam] = useState(false);
+    const [phase, setPhase] = useState('LOBBY'), [cap, setCap] = useState(0), [scene, setScene] = useState(null), [, setTick] = useState(0), [round, setRound] = useState(1), [showKick, setShowKick] = useState(false);
+    const conns = useRef({}), S = useRef({ tidc: Math.floor(Date.now() / 1000), alive: new Set(), dead: [], fate: {}, corr: {}, pos: {}, skip: false }), alive = useRef(true), audioRef = useRef(null), mqttRef = useRef(null);
+    S.current.players = players; S.current.cap = cap; S.current.audience = audience; S.current.tts = tts; S.current.phase = phase; S.current.fam = fam;
+    if (!audioRef.current && typeof Audio !== 'undefined') audioRef.current = new Audio('music.wav');
+    const speak = (t) => { try { speakText(t, S.current.tts); } catch (e) { } };
+    useEffect(() => () => { alive.current = false; const a = audioRef.current; if (a) { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) { } } (window.__blAudios || []).forEach(x => { try { x.pause(); } catch (e) { } }); window.__blAudios = []; try { speechSynthesis.cancel(); } catch (e) { } }, []);
+    useEffect(() => { const f = (e) => { e.preventDefault(); e.returnValue = 'Leaving destroys the game!'; }; window.addEventListener('beforeunload', f); return () => window.removeEventListener('beforeunload', f); }, []);
+    useEffect(() => {
+        const a = audioRef.current; if (!a) return; let fi, track = null, vol = .5;
+        { const slot = phase === 'LOBBY' ? 'lobby' : phase === 'END' ? null : 'round', rr = phase === 'DEATH' ? 3 : phase === 'FINAL' ? 2 : 1; if (slot) { const m = blMusic('marty', slot, rr); track = m.src; vol = m.vol; } }
+        if (track) { if (!a.src.endsWith(track)) { a.src = track; } a.loop = true; if (a.paused) a.volume = 0; a.play().catch(() => { }); fi = setInterval(() => { const v = Math.min(vol, (a.volume || 0) + .05); try { a.volume = v; } catch (e) { } if (v >= vol) clearInterval(fi); }, 100); }
+        else if (a.volume > 0) { fi = setInterval(() => { const v = Math.max(0, a.volume - .1); try { a.volume = v; } catch (e) { } if (v <= 0) { clearInterval(fi); a.pause(); } }, 100); }
+        return () => clearInterval(fi);
+    }, [phase]);
+    useSpiderSender(false, () => Object.values(conns.current));
+    const send = (uid, type, payload) => { const c = conns.current[uid]; if (c && c.open) c.send({ type, ...payload }); };
+    const nm = (u) => { const p = S.current.players.find(x => x.userId === u); return p ? p.name : '?'; };
+    const pav = (u) => { const p = S.current.players.find(x => x.userId === u); return p ? p.avatar : null; };
+    const payloadFor = (uid, aud) => { const st = S.current, c = st.cur; return { m: c.m, tid: c.tid, t: Math.max(.5, +((c.dl - Date.now()) / 1000).toFixed(1)), tot: c.tot, ...c.base, ...(c.per ? c.per(uid, aud) : {}), ghost: !aud && !st.alive.has(uid), aud: !!aud }; };
+    const resend = (uid, aud) => { const st = S.current; if (!st.cur) { send(uid, 'M_S', { m: 'card', tid: 0, t: 30, tot: 30, title: 'Hang tight...', mood: 'idle', arms: 'down' }); return; } send(uid, 'M_S', payloadFor(uid, aud)); };
+    const show = (m, secs, base, per) => { const st = S.current, tid = ++st.tidc; st.cur = { m, tid, dl: Date.now() + secs * 1000, tot: secs, start: Date.now(), base, per }; setScene({ m, tid, dl: st.cur.dl, tot: secs, ...base }); st.players.forEach(p => resend(p.userId, false)); st.audience.forEach(a => resend(a.userId, true)); setTick(x => x + 1); return tid; };
+    const isDier = (u) => (S.current.diers || []).includes(u);
+    const onSub = (data) => {
+        const st = S.current, c = st.cur, u = data.userId, now = Date.now(); if (!c || data.tid !== c.tid) return;
+        if (!st.players.some(p => p.userId === u)) return;
+        if (data.k === 'a' && c.m === 'q' && st.alive.has(u) && !st.ans[u] && now <= c.dl + 1500 && data.c >= 0 && data.c < 4) { st.ans[u] = { c: data.c | 0, t: now - c.start }; BLSND.play(); }
+        else if (data.k === 'fa' && c.m === 'fq' && (st.racers || []).includes(u) && !st.fans[u] && now <= c.dl + 1500 && data.c >= 0 && data.c < 4) { st.fans[u] = { c: data.c | 0, t: now - c.start }; BLSND.play(); }
+        else if (data.k === 'ma' && c.m === 'melt' && isDier(u) && now <= c.dl + 800) {
+            const mq = st.mq[u]; if (!mq || data.qi !== mq.qi || now - mq.sent < 200) return;
+            const ok = (data.c | 0) === mq.ans; if (ok) st.ms[u] = (st.ms[u] || 0) + 1;
+            const q = mtyMath(); st.mq[u] = { ...q, qi: mq.qi + 1, sent: now }; send(u, 'M_S', { m: 'mq', tid: c.tid, q: q.q, ch: q.ch, qi: mq.qi + 1, sc: st.ms[u] || 0, ok });
+        }
+        else if (data.k === 'dp' && c.m === 'dash' && isDier(u)) st.dp[u] = { x: +data.x || 0, dead: !!data.dead };
+        else if (data.k === 'dd' && c.m === 'dash' && isDier(u) && !st.dd[u]) st.dd[u] = { t: Math.max(0, Math.min(+data.t || 0, MTY_T.dashCap)), ok: !!data.ok };
+        setTick(x => x + 1);
+    };
+    const handleClientMessage = (data, conn) => {
+        const t = data.type, st = S.current;
+        if (t === 'IDENT') { const uid = data.userId; if (uid && _hkp) hostDecrypt(data).then(ip => /^[0-9a-f:.]{3,45}$/i.test(ip) ? recordIdentity(ip, NAMEMAP[uid], uid) : null).then(r => { if (r) { PIDMAP[uid] = r.pid; NETMAP[uid] = r.net; } }).catch(() => { }); return; }
+        if (t === 'JOIN') {
+            const userId = data.userId, name = blCensor(cleanName(data.name)) || 'Player'; conn.metadata = { userId }; NAMEMAP[userId] = name;
+            try { hostPub().then(pk => send(userId, 'IDENT_REQ', { pk })).catch(() => { }); } catch (e) { }
+            conns.current[userId] = conn;
+            const ex = st.players.find(p => p.userId === userId);
+            if (ex) { setPlayers(prev => prev.map(p => p.userId === userId ? { ...p, name, connected: true } : p)); conn.send({ type: 'LOBBY_JOINED', isAudience: false, avatar: ex.avatar, resync: !!data.rejoin }); if (st.phase !== 'LOBBY') setTimeout(() => resend(userId, false), 700); return; }
+            if (st.phase === 'LOBBY' && !data.aud && !(st.cap && st.players.length >= st.cap)) {
+                const avatar = generateAvatar(st.players.map(p => p.avatar)); let fn = name; if (st.players.some(p => p.name.toLowerCase() === name.toLowerCase())) fn = name + ' ' + Math.floor(Math.random() * 100);
+                conn.send({ type: 'LOBBY_JOINED', isAudience: false, avatar }); setPlayers(prev => prev.some(p => p.userId === userId) ? prev : [...prev, { userId, name: fn, score: 0, avatar, connected: true }]); return;
+            }
+            const ea = st.audience.find(a => a.userId === userId), av = ea ? ea.avatar : generateAvatar([...st.players, ...st.audience].map(p => p.avatar));
+            conn.send({ type: 'LOBBY_JOINED', isAudience: true, avatar: av, resync: !!(ea && data.rejoin) }); if (!ea) setAudience(prev => prev.some(a => a.userId === userId) ? prev : [...prev, { userId, name, avatar: av, connected: true }]);
+            setTimeout(() => resend(userId, true), 700); return;
+        }
+        if (t === 'UPDATE_AVATAR') { setPlayers(prev => prev.map(p => p.userId === data.userId ? { ...p, avatar: data.avatar } : p)); setAudience(prev => prev.map(a => a.userId === data.userId ? { ...a, avatar: data.avatar } : a)); send(data.userId, 'AVATAR_UPDATED', { avatar: data.avatar }); return; }
+        if (t === 'M_SUB') onSub(data);
+    };
+    const hcRef = useRef(); hcRef.current = handleClientMessage;
+    useEffect(() => {
+        const code = generateCode(); setRoomCode(code); window.__blRoom = code; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
+        const mq = mqtt.connect(MQTT_URL + '/' + code, MQTT_OPTS); mqttRef.current = mq; const mock = {};
+        mq.on('connect', () => { mq.subscribe(`blersjda/${code}/host`, () => { }); });
+        mq.on('message', (topic, message) => { try { const data = NET.dec(message); if (data && data.userId) { const u = data.userId; if (!mock[u]) mock[u] = { open: true, metadata: { userId: u }, send: (p) => publishQ(mq, `blersjda/${code}/client/${u}`, p) }; hcRef.current(data, mock[u]); } } catch (e) { console.error('host msg', e); } });
+        return () => { try { mq.end(true); } catch (e) { } };
+    }, []);
+    const kick = (id) => { send(id, 'KICKED', { msg: 'You have been kicked by the host.' }); setPlayers(prev => prev.filter(p => p.userId !== id)); setAudience(prev => prev.filter(a => a.userId !== id)); };
+    useEffect(() => { const f = (e) => { if (e.detail === 'KICKALL') Object.keys(conns.current).forEach(kick); if (e.detail === 'DEBUGSTART' && S.current.phase === 'LOBBY') startGame(); }; window.addEventListener('blersjda-host-cmd', f); return () => window.removeEventListener('blersjda-host-cmd', f); }, []);
+    /* ---- flow ---- */
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const chk = () => { if (!alive.current) throw new Error('closed'); };
+    const waitUntil = async (ms, done) => { const st = S.current; st.skip = false; const t0 = Date.now(); let dAt = 0; while (Date.now() - t0 < ms) { await sleep(100); chk(); if (st.skip) break; if (done && done()) { if (!dAt) dAt = Date.now(); if (Date.now() - dAt > 900) break; } else dAt = 0; } st.skip = false; };
+    const card = async (title, sub, mood, secs, say, arms) => { chk(); show('card', secs, { title, sub, mood, arms: arms || (mood === 'chomp' ? 'up' : 'pump') }); if (say) speak(say); await waitUntil(secs * 1000); };
+    const kill = (us, label) => { const st = S.current; us.forEach(u => { if (st.alive.has(u)) { st.alive.delete(u); st.dead.push(u); st.fate[u] = label; } }); setTick(x => x + 1); };
+    const bump = (u, k, n = 1) => { const st = S.current; st.stat[u] = st.stat[u] || {}; st.stat[u][k] = (st.stat[u][k] || 0) + n; };
+    const addSc = (u, v) => { const st = S.current; st.sc[u] = (st.sc[u] || 0) + v; };
+    const wheelDeath = async (r, qn) => {
+        const st = S.current, out = Math.random() < .1 ? 'shrimp' : 'marty', loc = out === 'shrimp' ? 5 + Math.random() * 26 : 40 + Math.random() * 312;
+        setPhase('DEATH'); bump(r.u, 'd'); st.lastDeath = { t: 'wheel', v: r.u, out };
+        show('wheel', MTY_T.wheel, { victim: { u: r.u, name: r.name, avatar: r.avatar }, out, loc }); speak(r.name + ' must face the wheel of Marty.');
+        await waitUntil(MTY_T.wheel * 1000); if (out === 'marty') kill([r.u], 'Eaten in question ' + qn); else { bump(r.u, 'sv'); addSc(r.u, 300); speak('Shrimp! Marty is allergic!'); }
+    };
+    const meltGame = async (diers) => {
+        const st = S.current; st.diers = diers.map(d => d.u); st.mq = {}; st.ms = {}; diers.forEach(d => { st.ms[d.u] = 0; st.mq[d.u] = { ...mtyMath(), qi: 1, sent: Date.now() }; });
+        show('melt', MTY_T.melt, { diers }, (u) => isDier(u) ? { you: true, q: st.mq[u].q, ch: st.mq[u].ch, qi: st.mq[u].qi, sc: st.ms[u] || 0 } : { you: false }); speak('Math Meltpot! Solve as many as you can!');
+        await waitUntil(MTY_T.melt * 1000 + 1200);
+        const sc = diers.map(d => ({ ...d, v: st.ms[d.u] || 0 })), best = Math.max(...sc.map(x => x.v)), tops = sc.filter(x => x.v === best);
+        if (tops.length === 1) return { surv: [tops[0].u], why: tops[0].name + ' solved ' + best + ' and lives.' };
+        return { surv: [], why: 'Tie for first with ' + best + '. Marty hates ties. Everyone is chomped.' };
+    };
+    const dashGame = async (diers) => {
+        const st = S.current, total = MTY_T.dashPre + MTY_T.dashCap + 3; st.diers = diers.map(d => d.u); st.dp = {}; st.dd = {};
+        show('dash', total, { diers, seed: Math.floor(Math.random() * 2147483647), pre: MTY_T.dashPre, cap: MTY_T.dashCap }, (u) => ({ you: isDier(u) })); speak('Stitch Run! Last one alive lives!');
+        await waitUntil(total * 1000 + 800, () => diers.every(d => st.dd[d.u]));
+        const res = diers.map(d => ({ ...d, v: st.dd[d.u] ? st.dd[d.u].t : (st.dp[d.u] && st.dp[d.u].dead ? 0 : 0) })), best = Math.max(...res.map(x => x.v)), tops = res.filter(x => x.v >= best - .04);
+        if (tops.length === 1) return { surv: [tops[0].u], why: tops[0].name + ' lasted longest and lives.' };
+        return { surv: [], why: best >= MTY_T.dashCap - .05 ? 'Everyone survived the run. Marty hates that. Everyone is chomped.' : 'Dead heat. Marty hates ties. Everyone is chomped.' };
+    };
+    const multiDeath = async (losers, qn) => {
+        const st = S.current, diers = losers.map(r => ({ u: r.u, name: r.name, avatar: r.avatar })); setPhase('DEATH'); diers.forEach(d => bump(d.u, 'd'));
+        await card('DEATH GAME', diers.map(d => d.name).join(', ') + (diers.length > 1 ? ' are' : ' is') + ' in for it', 'chomp', 3.5, 'Death game! ' + diers.length + ' players face Marty.');
+        let g = Math.random() < .5 ? 'melt' : 'dash'; if (g === st.lastG && Math.random() < .7) g = g === 'melt' ? 'dash' : 'melt'; st.lastG = g;
+        const out = g === 'melt' ? await meltGame(diers) : await dashGame(diers); st.lastDeath = { t: g, why: out.why, diers: diers.map(d => d.u), surv: out.surv };
+        const list = [...diers.filter(d => !out.surv.includes(d.u)).map(d => ({ ...d, live: false })), ...diers.filter(d => out.surv.includes(d.u)).map(d => ({ ...d, live: true }))];
+        const secs = 1.3 + list.length * 2 + 2.6; show('fate', secs, { list, why: out.why, title: 'MARTY JUDGES' }); speak(out.why); await waitUntil(secs * 1000);
+        out.surv.forEach(u => { bump(u, 'sv'); addSc(u, 300); }); kill(list.filter(x => !x.live).map(x => x.u), 'Eaten in question ' + qn);
+    };
+    const nextQ = () => { const st = S.current; st.usedQ = st.usedQ || new Set(); const adult = !st.fam && Math.random() < .11; let pool = (adult ? MTY_ADULT : MTY_FAM).filter(q => !st.usedQ.has(q[0])); if (!pool.length) pool = adult ? MTY_ADULT : MTY_FAM; const q = pool[mtyRand(pool.length)]; st.usedQ.add(q[0]); return { q, adult }; };
+    const askRound = async (qn) => {
+        const st = S.current, aliveU = [...st.alive], { q, adult } = nextQ(); setPhase('PLAY'); setRound(qn); st.lastDeath = null;
+        const ch = bnShuffle(q.slice(1)), ans = ch.indexOf(q[1]); st.ans = {};
+        show('q', MTY_T.q, { q: q[0], ch, tag: adult ? 'ADULT' : '', n: qn }, (u) => ({ canAnswer: st.alive.has(u) })); speak(q[0]);
+        await waitUntil(MTY_T.q * 1000, () => aliveU.every(u => st.ans[u]));
+        const res = aliveU.map(u => { const a = st.ans[u]; return { u, name: nm(u), avatar: pav(u), c: a ? a.c : -1, ok: !!a && a.c === ans }; }), counts = [0, 0, 0, 0];
+        res.forEach(r => { if (r.c >= 0) counts[r.c]++; if (r.ok) { bump(r.u, 'c'); addSc(r.u, 500); } });
+        show('rv', MTY_T.rv, { q: q[0], ch, ans, res, counts }, (u) => { const r = res.find(x => x.u === u); return r ? { mine: r.c, ok: r.ok } : { mine: -2 }; }); speak('The answer is ' + ch[ans]); await waitUntil(MTY_T.rv * 1000);
+        const losers = res.filter(r => !r.ok);
+        if (!losers.length) await card('NOBODY DIES?', 'Everyone was right. Marty is bored and hungry.', 'sad', 4, 'Everyone was right. Marty is very hungry.', 'down');
+        else if (losers.length === 1) await wheelDeath(losers[0], qn); else await multiDeath(losers, qn);
+        st.hist.push({ n: qn, adult, q: q[0], ans: ch[ans], res: res.map(r => ({ u: r.u, ok: r.ok })), death: st.lastDeath });
+    };
+    const finish = async (winnerU, how) => {
+        const st = S.current; setPhase('END'); if (winnerU) addSc(winnerU, 3000);
+        const ids = st.players.map(p => p.userId), order = ids.filter(u => u !== winnerU).sort((a, b) => (st.sc[b] || 0) - (st.sc[a] || 0)); if (winnerU) order.unshift(winnerU);
+        const fateOf = (u) => u === winnerU ? 'ESCAPED' : st.finalRan ? (st.alive.has(u) ? 'Alive' : 'Ghost') + ', step ' + (st.pos[u] || 0) : (st.fate[u] || 'Eaten');
+        const all = order.map(u => ({ u, name: nm(u), avatar: pav(u), fate: fateOf(u), score: st.sc[u] || 0, corr: (st.stat[u] || {}).c || 0 }));
+        const winner = winnerU ? { u: winnerU, name: nm(winnerU), avatar: pav(winnerU), how } : null;
+        show('end', 3600, { winner, all }); speak(winner ? winner.name + ' escapes Marty!' : 'Marty wins! Everyone died.');
+        try { const stats = {}; ids.forEach(u => { stats[u] = { ...(st.stat[u] || {}), steps: st.finalRan ? st.pos[u] : null, fate: fateOf(u) }; });
+            await saveGameHistory({ mode: 'marty', date: new Date().toISOString(), players: order.map(u => { const p = st.players.find(x => x.userId === u); return { ...p, score: st.sc[u] || 0, pid: PIDMAP[u] || ('u:' + u), net: NETMAP[u] || null }; }), rounds: [], marty: { rounds: st.hist, final: st.fh, stats, winner: winnerU ? nm(winnerU) : null } }); } catch (e) { console.error(e); }
+    };
+    const finalRace = async () => {
+        const st = S.current, GOAL = 9, ids = st.players.map(p => p.userId); setPhase('FINAL'); st.finalRan = true; st.pos = {}; st.fh = []; let winner = null, how = '';
+        const maxSc = Math.max(1, ...ids.map(u => st.sc[u] || 0)); ids.forEach(u => st.pos[u] = (st.alive.has(u) ? 2 : 0) + Math.round((st.sc[u] || 0) / maxSc * 2));
+        await card('THE ESCAPE', 'The living start ahead and the rich start ahead. Ghosts can pass a living player to steal their life. First to the door wins.', 'chomp', 8, 'The escape! The living start ahead. Ghosts, pass them to steal their life!');
+        const pool = bnShuffle(MTY_FINAL), board = (from) => ids.map(u => ({ u, name: nm(u), avatar: pav(u), pos: st.pos[u], from: from ? from[u] : st.pos[u], ghost: !st.alive.has(u) }));
+        for (let rn = 1; rn <= 20 && !winner; rn++) {
+            const q = pool[rn - 1], ch = bnShuffle(q.slice(1)), ans = ch.indexOf(q[1]); st.fans = {}; st.racers = ids;
+            show('fq', MTY_T.fq, { q: q[0], ch, rn, goal: GOAL, board: board() }, () => ({ canAnswer: true })); await waitUntil(MTY_T.fq * 1000, () => ids.every(u => st.fans[u]));
+            const prev = { ...st.pos }, oks = ids.filter(u => st.fans[u] && st.fans[u].c === ans).sort((a, b) => st.fans[a].t - st.fans[b].t), gain = {}; ids.forEach(u => gain[u] = 0);
+            oks.forEach((u, i) => { gain[u] = 1 + (i === 0 ? 1 : 0); st.pos[u] += gain[u]; bump(u, 'c'); addSc(u, 300 * gain[u]); });
+            const taken = new Set(), swaps = [];
+            ids.filter(u => !st.alive.has(u)).sort((a, b) => st.pos[b] - st.pos[a]).forEach(g => { const cand = ids.filter(u => st.alive.has(u) && !taken.has(u) && st.pos[g] > st.pos[u]).sort((a, b) => st.pos[b] - st.pos[a]); if (cand.length) { taken.add(cand[0]); taken.add(g); swaps.push({ g, l: cand[0] }); } });
+            swaps.forEach(x => { st.alive.add(x.g); st.alive.delete(x.l); });
+            const esc = ids.filter(u => st.pos[u] >= GOAL).sort((a, b) => st.pos[b] - st.pos[a] || (st.alive.has(b) ? 1 : 0) - (st.alive.has(a) ? 1 : 0) || (st.fans[a] ? st.fans[a].t : 1e9) - (st.fans[b] ? st.fans[b].t : 1e9));
+            show('fr', MTY_T.fr, { q: q[0], ch, ans, rn, goal: GOAL, board: board(prev), swaps: swaps.map(x => ({ g: nm(x.g), l: nm(x.l) })) }, (u) => ({ you: { ok: gain[u] > 0, gain: gain[u], swap: swaps.some(x => x.g === u) ? 'took' : swaps.some(x => x.l === u) ? 'lost' : null } }));
+            speak(esc.length ? nm(esc[0]) + ' reaches the door!' : swaps.length ? swaps.map(x => nm(x.g) + ' steals the life of ' + nm(x.l)).join('. ') : 'The race goes on.');
+            st.fh.push({ q: q[0], ans: ch[ans], res: ids.map(u => ({ u, ok: gain[u] > 0, pos: st.pos[u] })), swaps: swaps.map(x => ({ g: x.g, l: x.l })) });
+            await waitUntil(MTY_T.fr * 1000); if (esc.length) { winner = esc[0]; how = st.alive.has(winner) ? 'Reached the door first' : 'A ghost reached the door'; }
+        }
+        if (!winner) { winner = [...ids].sort((a, b) => (st.alive.has(b) ? 1 : 0) - (st.alive.has(a) ? 1 : 0) || st.pos[b] - st.pos[a])[0]; how = 'Closest to the door'; }
+        await finish(winner, how);
+    };
+    const startGame = async () => {
+        const st = S.current; if (st.players.length < 2 || st.phase !== 'LOBBY') return; st.alive = new Set(st.players.map(p => p.userId)); st.dead = []; st.fate = {}; st.sc = {}; st.stat = {}; st.hist = []; st.usedQ = new Set(); st.finalRan = false; setPhase('PLAY');
+        try {
+            await card('MARTY', 'Answer right or Marty gets hungry.', 'happy', 4.5, 'Welcome to Marty! Answer correctly, or Marty gets hungry.');
+            let qn = 0; while (true) { qn++; await askRound(qn); if (st.alive.size === 0 || qn >= 6 || (st.alive.size === 1 && qn >= 3)) break; }
+            if (st.alive.size === 0) await finish(null, ''); else await finalRace();
+        } catch (e) { if (String(e && e.message) !== 'closed') console.error(e); }
+    };
+    /* ---- render ---- */
+    const st = S.current, glass = { background: 'rgba(255,255,255,.06)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,.12)', borderRadius: 24 };
+    const live = (() => { const c = st.cur; if (!c) return {}; if (c.m === 'q') return { n: Object.keys(st.ans || {}).length, tot: st.alive.size }; if (c.m === 'fq') return { n: Object.keys(st.fans || {}).length, tot: (st.racers || []).length }; if (c.m === 'melt') return { ms: (st.diers || []).map(u => ({ u, name: nm(u), avatar: pav(u), sc: (st.ms || {})[u] || 0 })) }; if (c.m === 'dash') return { dp: st.dp || {} }; return {}; })();
+    let body;
+    if (phase === 'LOBBY') body = h('div', { className: 'scale-in', style: { width: '100%' } },
+        h('h2', { 'data-ph': 'hide', style: { fontSize: 'clamp(26px,4vw,48px)', fontWeight: 900, color: '#22d3ee', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 } }, 'Join at ', h('span', { style: { color: '#f472b6' } }, 'herjiberb.github.io/Blersjda-Kit')),
+        h('div', { 'data-ph': 'hide', style: { display: 'inline-block', background: 'rgba(88,28,135,.5)', border: '3px solid #e11d48', borderRadius: 28, padding: '18px 30px', marginBottom: 18, boxShadow: '0 0 40px rgba(225,29,72,.4)' } }, h('div', { style: { color: '#e9d5ff', fontWeight: 800, letterSpacing: '.15em', textTransform: 'uppercase' } }, 'Room Code'), h('div', { style: { fontFamily: 'monospace', fontWeight: 900, fontSize: 'clamp(52px,12vw,110px)', letterSpacing: '.12em', lineHeight: 1, color: '#fff' } }, roomCode || '....')),
+        h('div', { style: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' } }, h(SDisc, { g: SGAMES.find(x => x.id === 'marty'), size: 64 }), h('b', { style: { ...sFont, fontSize: 30, letterSpacing: '.08em', color: '#fb7185' } }, 'BLERSJDA MARTY')),
+        h('div', { 'data-ph': 'settings', style: { ...glass, padding: 14, marginBottom: 16, display: 'flex', gap: 24, justifyContent: 'center', fontWeight: 800, fontSize: 18, flexWrap: 'wrap', alignItems: 'center' } },
+            h('label', { style: { display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: tts, onChange: e => setTts(e.target.checked), style: { width: 22, height: 22, accentColor: '#ec4899' } }), 'Voice Announcer'),
+            h('label', { style: { display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: fam, onChange: e => setFam(e.target.checked), style: { width: 22, height: 22, accentColor: '#22c55e' } }), 'Family Friendly (no adult questions)'),
+            h(GameSettingsControl, { cap, setCap, min: 2, count: players.length }), h('span', { style: { color: '#a5f3fc', fontSize: 14 } }, 'Trivia · Death Games · The Escape · Everything runs on phones')),
+        h('div', { 'data-ph': 'players', style: { ...glass, padding: 24, minHeight: 200, marginBottom: 16 } }, h('h3', { style: { color: '#fda4af', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: 14, fontSize: 22 } }, `Victims (${players.length}) - Needs 2+` + (cap ? ` (cap ${cap})` : '')),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 20, justifyContent: 'center' } }, players.map(p => h('div', { key: p.userId, className: 'animate-bounce', style: { display: 'flex', flexDirection: 'column', alignItems: 'center', animationDuration: (1.5 + Math.random() * .5) + 's' } }, h(MonsterAvatar, { attributes: p.avatar, size: 80 }), h('div', { style: { fontWeight: 800, marginTop: 4 } }, p.name))))),
+        h('button', { onClick: startGame, disabled: players.length < 2, style: sBtn(players.length < 2 ? '#4b5563' : '#be123c', { width: '100%', maxWidth: 440, minHeight: 72, fontSize: 24 }) }, players.length < 2 ? `Waiting for ${2 - players.length} more...` : `Feed Marty (${players.length} ready)`),
+        h('div', { style: { display: 'flex', gap: 24, justifyContent: 'center', marginTop: 18, flexWrap: 'wrap' } }, [['Games', () => onGames && onGames(), '#67e8f9'], ['Manage Players', () => setShowKick(true), '#f472b6'], ['Close Room', goBack, '#9ca3af']].map(([t, f, c]) => h('button', { key: t, onClick: f, style: { background: 'none', border: 'none', color: c, textDecoration: 'underline', fontWeight: 800, fontSize: 18 } }, t))));
+    else body = scene ? h(MtyView, { s: scene, uid: null, send: () => { }, host: true, live, goBack }) : null;
+    const playing = phase !== 'LOBBY' && phase !== 'END';
+    return h('div', { style: { width: '100%', maxWidth: 1100, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', position: 'relative', zIndex: 10 }, className: 'fade-in' },
+        playing && h('div', { style: { width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' } },
+            h('button', { onClick: () => { S.current.skip = true; }, style: sBtn('rgba(75,85,99,.8)', { minHeight: 36, fontSize: 13, padding: '4px 16px', width: 'auto' }) }, 'Skip'),
+            h('div', { style: { background: 'rgba(88,28,135,.85)', border: '1px solid #e11d48', borderRadius: 14, padding: '6px 14px', display: 'flex', alignItems: 'center', gap: 10, fontWeight: 800 } }, h('span', { style: { fontSize: 11, color: '#fda4af', letterSpacing: '.1em', textTransform: 'uppercase' } }, 'Alive'), h('span', { style: { fontSize: 22 } }, st.alive.size + ' / ' + players.length))),
+        body,
+        showKick && ReactDOM.createPortal(h('div', { style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.8)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 } }, h('div', { style: { ...glass, padding: 24, width: '100%', maxWidth: 480, maxHeight: '80vh', overflowY: 'auto', border: '1px solid #e11d48', textAlign: 'left' } }, h('h3', { style: { fontWeight: 900, fontSize: 22, marginBottom: 10 } }, 'Manage Players'),
+            [...players.map(p => [p, 'Player']), ...audience.map(p => [p, 'Audience'])].map(([p, k]) => h('div', { key: p.userId, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(88,28,135,.5)', padding: 10, borderRadius: 10, marginBottom: 8 } }, h('span', null, p.name + ' - ' + k), h('button', { onClick: () => kick(p.userId), style: sBtn('#dc2626', { minHeight: 34, fontSize: 12, padding: '4px 12px' }) }, 'Kick'))),
+            h('button', { onClick: () => setShowKick(false), style: sBtn('#4b5563', { width: '100%', marginTop: 10 }) }, 'Close'))), document.body));
+};
+/* ---------- stitched MARTY title ---------- */
+const MartyTitle = () => {
+    const h = React.createElement, T = (p) => h('text', { x: 185, y: 82, textAnchor: 'middle', fontSize: 88, fontWeight: 900, textLength: 310, lengthAdjust: 'spacingAndGlyphs', style: { fontFamily: 'Impact,Haettenschweiler,"Arial Black",sans-serif' }, strokeLinejoin: 'round', ...p }, 'MARTY');
+    const btn = (x, y, r) => h('g', null, h('circle', { cx: x, cy: y, r, fill: '#3b2a1a', stroke: '#1f1209', strokeWidth: 2 }), [[-1, -1], [1, -1], [-1, 1], [1, 1]].map((d, i) => h('circle', { key: i, cx: x + d[0] * r * .35, cy: y + d[1] * r * .35, r: r * .13, fill: '#f5e6c8' })), h('path', { d: 'M' + (x - r * .35) + ' ' + (y - r * .35) + 'L' + (x + r * .35) + ' ' + (y + r * .35) + 'M' + (x + r * .35) + ' ' + (y - r * .35) + 'L' + (x - r * .35) + ' ' + (y + r * .35), stroke: '#f5e6c8', strokeWidth: 1.6 }));
+    return h('svg', { viewBox: '0 0 370 108', role: 'img', 'aria-label': 'Marty', style: { display: 'block', margin: '2px auto 0', width: 'min(86vw,400px)', height: 'auto', overflow: 'visible', filter: 'drop-shadow(0 5px 8px rgba(0,0,0,.55))' } },
+        h('defs', null, h('pattern', { id: 'mtyBur', width: 7, height: 7, patternUnits: 'userSpaceOnUse' }, h('rect', { width: 7, height: 7, fill: '#e0b97d' }), h('path', { d: 'M0 1.5h7M0 5h7', stroke: '#c89a5c', strokeWidth: 1 }), h('path', { d: 'M1.5 0v7M5 0v7', stroke: '#d3a96c', strokeWidth: .8 })), h('clipPath', { id: 'mtyClip' }, T({}))),
+        T({ fill: '#2a1a0c', stroke: '#2a1a0c', strokeWidth: 17 }),
+        T({ fill: 'url(#mtyBur)', stroke: '#c89a5c', strokeWidth: 11 }),
+        T({ fill: 'url(#mtyBur)' }),
+        h('g', { clipPath: 'url(#mtyClip)' }, btn(41, 36, 6.5), btn(247, 58, 6.5), btn(331, 70, 6.5), h('path', { d: 'M122 52l14 14M136 52l-14 14', stroke: '#3b2a1a', strokeWidth: 4, strokeLinecap: 'round' })),
+        T({ fill: 'none', stroke: '#e11d48', strokeWidth: 2.6, strokeDasharray: '7 5', strokeLinecap: 'round' }));
+};
+
+
 const PhoneIcon = ({ size = 28 }) => React.createElement('svg', { width: size, height: size, viewBox: '0 0 64 64', 'aria-hidden': true, style: { flex: 'none', filter: 'drop-shadow(0 0 6px rgba(34,211,238,.45))' } },
     React.createElement('defs', null,
         React.createElement('linearGradient', { id: 'phg', x1: 0, y1: 0, x2: 1, y2: 1 }, React.createElement('stop', { offset: 0, stopColor: '#ec4899' }), React.createElement('stop', { offset: 1, stopColor: '#8b5cf6' })),
@@ -5750,7 +6610,7 @@ const RoomCard = ({ room, joined, name }) => {
 
 const PhoneGame = ({ game, goBack, onGames }) => {
     const h = React.createElement;
-    const HostC = game === 'strokes' ? StrokesHost : game === 'cap' ? CapHost : game === 'burn' ? BurnHost : OnlineHost;
+    const HostC = game === 'strokes' ? StrokesHost : game === 'cap' ? CapHost : game === 'burn' ? BurnHost : game === 'marty' ? MartyHost : OnlineHost;
     const [name, setName] = useState(() => { try { return gClamp(localStorage.getItem('blersjda_name') || '', 12); } catch (e) { return ''; } });
     const [ready, setReady] = useState(() => { try { return !!cleanName(localStorage.getItem('blersjda_name') || ''); } catch (e) { return false; } });
     const [room, setRoom] = useState(''), [joined, setJoined] = useState(false), [started, setStarted] = useState(false), [hostView, setHostView] = useState(false);
@@ -5760,7 +6620,7 @@ const PhoneGame = ({ game, goBack, onGames }) => {
         const onMsg = (e) => {
             const t = (e.detail && e.detail.type) || '';
             if (t === 'LOBBY_JOINED') setJoined(true);
-            if (/^(STATE_(ANSWERING|VOTING|REVEAL|LEADERBOARD)|S_(?!SUB)|B_(?!SUB)|CAP_(?!PRELOAD))/.test(t)) { setStarted(true); setHostView(false); try { navigator.vibrate && navigator.vibrate(60); } catch (er) { } }
+            if (/^(STATE_(ANSWERING|VOTING|REVEAL|LEADERBOARD)|S_(?!SUB)|B_(?!SUB)|M_(?!SUB)|CAP_(?!PRELOAD))/.test(t)) { setStarted(true); setHostView(false); try { navigator.vibrate && navigator.vibrate(60); } catch (er) { } }
         };
         window.addEventListener('bl-room', onRoom); window.addEventListener('bl-host-msg', onMsg);
         return () => { clearInterval(poll); window.removeEventListener('bl-room', onRoom); window.removeEventListener('bl-host-msg', onMsg); window.__blRoom = ''; try { localStorage.removeItem('blersjda_session'); } catch (er) { } };
@@ -5865,7 +6725,7 @@ const App = () => {
         React.createElement(SpiderFX, null),
         menuFx && view === 'MENU' && React.createElement(WaterfallEffect, { key: menuFx.k, type: menuFx.t }),
         view === 'MENU' && React.createElement(MainMenu, { setView: setView, game: game, openGames: () => setShowGames(true) }),
-        view === 'HOST' && React.createElement(game === 'strokes' ? StrokesHost : game === 'cap' ? CapHost : game === 'burn' ? BurnHost : OnlineHost, { key: game, goBack: () => setView('MENU'), onGames: () => setShowGames(true) }),
+        view === 'HOST' && React.createElement(game === 'strokes' ? StrokesHost : game === 'cap' ? CapHost : game === 'burn' ? BurnHost : game === 'marty' ? MartyHost : OnlineHost, { key: game, goBack: () => setView('MENU'), onGames: () => setShowGames(true) }),
         showGames && React.createElement(GamesMenu, { current: game, onPick: pickGame, onClose: () => setShowGames(false) }),
         view === 'PHONE' && IS_PHONE && React.createElement(PhoneGame, { key: game, game: game, goBack: () => setView('MENU'), onGames: () => setShowGames(true) }),
         view === 'JOIN' && React.createElement(OnlineClient, { goBack: () => setView('MENU') }),
@@ -5895,7 +6755,7 @@ const PenTitle = () => {
         h('path', { d: 'M20 150 C140 138 220 160 340 148 S560 140 680 152', pathLength: 1, className: 'pen-p pen-under', style: { animationDelay: '.6s' } }),
         [[40, 6], [688, 30], [660, 140]].map((c, i) => h('circle', { key: i, cx: c[0], cy: c[1] + 6, r: 4 + i, className: 'pen-dot', style: { animationDelay: (.7 + i * .05) + 's' } })));
 };
-const TITLE_WORD = { madness: 'Madness', strokes: 'Strokes', cap: 'Cap', burn: 'Burn' };
+const TITLE_WORD = { madness: 'Madness', strokes: 'Strokes', cap: 'Cap', burn: 'Burn', marty: 'Marty' };
 const LightningLogo = ({ game = 'madness' }) => {
     const canvasRef = useRef(null), gameRef = useRef(game);
     gameRef.current = game;
@@ -5930,7 +6790,7 @@ const LightningLogo = ({ game = 'madness' }) => {
                 ex = Math.random() * w;
                 ey = h;
             }
-            const pal = { burn: ['#fb923c', '#ef4444'], strokes: ['#f59e0b', '#2dd4bf'], cap: ['#4ade80', '#c084fc'] }[gameRef.current] || ['#facc15', '#38bdf8'];
+            const pal = { burn: ['#fb923c', '#ef4444'], strokes: ['#f59e0b', '#2dd4bf'], cap: ['#4ade80', '#c084fc'], marty: ['#fb7185', '#fbbf24'] }[gameRef.current] || ['#facc15', '#38bdf8'];
             const color = Math.random() > 0.5 ? pal[0] : pal[1];
             const segments = 12;
             const displacement = 25;
@@ -6001,7 +6861,7 @@ const LightningLogo = ({ game = 'madness' }) => {
         React.createElement("h1", { className: "bl-title text-6xl md:text-7xl font-black uppercase tracking-tight relative z-10 text-center select-none leading-none drop-shadow-[0_5px_15px_rgba(0,0,0,0.5)]" },
             "Blersjda",
             React.createElement("br", null),
-            game === 'strokes' ? React.createElement(PenTitle, { key: game }) : React.createElement("span", { key: game, className: "bl-word bl-word-" + game }, TITLE_WORD[game] || "Madness"))));
+            game === 'strokes' ? React.createElement(PenTitle, { key: game }) : game === 'marty' ? React.createElement(MartyTitle, { key: game }) : React.createElement("span", { key: game, className: "bl-word bl-word-" + game }, TITLE_WORD[game] || "Madness"))));
 };
 const GamesDock = ({ game, openGames }) => {
     const h = React.createElement, g = SGAMES.find(x => x.id === game) || SGAMES[0];
@@ -7128,6 +7988,7 @@ const OnlineClient = ({ goBack, auto }) => {
     return (React.createElement("div", { id: "online-client-wrapper", className: "w-full max-w-md flex flex-col items-center scale-in text-center px-4 relative z-10 h-full" },
         React.createElement(StrokesClient, null),
         React.createElement(BurnClient, null),
+        React.createElement(MartyClient, null),
         React.createElement(BlJoinNew, { auto }),
         'documentPictureInPicture' in window && (React.createElement("button", { onClick: enablePiP, className: "absolute top-2 right-4 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg z-50 transition-colors" }, React.createElement(React.Fragment, null, React.createElement(Ico, { n: "tv", size: 20 }), " Pop-out"))),
         clientState === 'VOTING' && (voteData === null || voteData === void 0 ? void 0 : voteData.waterfallType) && (React.createElement(WaterfallEffect, { type: voteData.waterfallType })),
@@ -7659,7 +8520,7 @@ if (!window.BL_CAST_RX) root.render(React.createElement(React.Fragment, null, Re
   // ---- deeper PWA integration ----
   document.documentElement.classList.toggle('pwa-standalone', !!standalone);
   window.addEventListener('bl-room', function () { try { navigator.setAppBadge && navigator.setAppBadge(1); } catch (e) { } });
-  window.addEventListener('bl-host-msg', function (e) { var t = (e.detail && e.detail.type) || ''; try { if (/^STATE_(ANSWERING|VOTING)$|^S_|^B_/.test(t)) navigator.vibrate && navigator.vibrate([40, 30, 40]); } catch (er) { } });
+  window.addEventListener('bl-host-msg', function (e) { var t = (e.detail && e.detail.type) || ''; try { if (/^STATE_(ANSWERING|VOTING)$|^S_|^B_|^M_S$/.test(t)) navigator.vibrate && navigator.vibrate([40, 30, 40]); } catch (er) { } });
   function offlineChip() { if (!navigator.onLine) show('\uD83D\uDCE1 You\u2019re offline \u2014 multiplayer needs internet', 'OK', function () { }); else if (chip.querySelector('span') && /offline/.test(chip.textContent)) chip.classList.remove('on'); }
   window.addEventListener('offline', offlineChip); window.addEventListener('online', offlineChip);
   document.addEventListener('visibilitychange', function () {
