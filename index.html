@@ -739,7 +739,7 @@ const MUSIC = {
     madness: {},   // same as default for now
     strokes: { lobby: 'menu-strokes.wav', rounds: ['music-strokes.wav', 'music_2-strokes.wav', 'music_3-strokes.wav'] },
     cap:     { lobby: 'menu-cap.wav', rounds: ['music-cap.wav', 'music_2-cap.wav', 'music_3-cap.wav'] },
-    marty:   {},
+    marty:   { lobby: 'menu-marty.wav', rounds: ['questions-marty.wav', 'killing-marty.wav', 'escape-marty.wav'], volume: { lobby: .5, round: .5, voting: .8 } },
     burn:    { lobby: 'menu-burn.wav', rounds: ['music-burn.wav', 'music_2-burn.wav', 'music_3-burn.wav'] },
 };
 /* blMusic('burn','round',2,false) -> { src:'music_2.wav', vol:.5 } */
@@ -6791,7 +6791,7 @@ const MartyHost = ({ goBack, onGames }) => {
     useEffect(() => { const f = (e) => { e.preventDefault(); e.returnValue = 'Leaving destroys the game!'; }; window.addEventListener('beforeunload', f); return () => window.removeEventListener('beforeunload', f); }, []);
     useEffect(() => {
         const a = audioRef.current; if (!a) return; let fi, track = null, vol = .5;
-        { const slot = phase === 'LOBBY' ? 'lobby' : phase === 'END' ? null : 'round', rr = phase === 'DEATH' ? 3 : phase === 'FINAL' ? 2 : 1; if (slot) { const m = blMusic('marty', slot, rr); track = m.src; vol = m.vol; } }
+        { const slot = phase === 'LOBBY' ? 'lobby' : phase === 'END' ? null : 'round', rr = phase === 'DEATH' ? 2 : phase === 'FINAL' ? 3 : 1; if (slot) { const m = blMusic('marty', slot, rr); track = m.src; vol = m.vol; } }
         if (track) { if (!a.src.endsWith(track)) { a.src = track; } a.loop = true; if (a.paused) a.volume = 0; a.play().catch(() => { }); fi = setInterval(() => { const v = Math.min(vol, (a.volume || 0) + .05); try { a.volume = v; } catch (e) { } if (v >= vol) clearInterval(fi); }, 100); }
         else if (a.volume > 0) { fi = setInterval(() => { const v = Math.max(0, a.volume - .1); try { a.volume = v; } catch (e) { } if (v <= 0) { clearInterval(fi); a.pause(); } }, 100); }
         return () => clearInterval(fi);
