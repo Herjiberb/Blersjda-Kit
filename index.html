@@ -6176,21 +6176,6 @@ const MtyWheelScene = ({ s, uid, host }) => {
         h('div', { style: { fontWeight: 800, color: '#fda4af', fontSize: host ? 22 : 15 } }, ph === 0 ? 'Marty winds up the wheel...' : 'Round and round...'));
 };
 
-/* ---------- Fate (hugs and chomps) ---------- */
-const MtyFate = ({ s, uid, host }) => {
-    const h = React.createElement, [w, hh] = useWinW(), list = s.list || [], n = list.length, step = mtyStep(s.tid, n, 1300, 2000), cur = step >= 0 && step < n ? list[step] : null;
-    useEffect(() => { if (cur) { if (cur.live) mtyHugSfx(); else mtyChompSfx(); } }, [step]);
-    const msz = Math.min(host ? hh * .34 : w * .55, hh * .26);
-    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 1100 : 560, gap: 10 } }, mtyHead(s.title || 'JUDGMENT', '#fda4af', host ? 44 : 28),
-        h('div', { style: { position: 'relative' } }, h(MartyDoll, { mood: cur ? (cur.live ? 'happy' : 'chomp') : step >= n && n ? 'idle' : 'idle', arms: cur ? (cur.live ? 'hug' : 'up') : 'pump', bleed: !!cur && !cur.live, size: msz }), cur && cur.live && [0, 1, 2].map(i => h('div', { key: step + '-' + i, style: { position: 'absolute', left: 30 + i * 30 + '%', top: '20%', animation: 'mtyHeart 1.6s ease-out ' + i * .25 + 's both', opacity: 0 } }, MI.heart(28)))),
-        h('div', { style: { fontWeight: 900, fontSize: host ? 28 : 18, minHeight: 28, color: cur ? (cur.live ? '#86efac' : '#fca5a5') : '#e9d5ff' } }, cur ? (cur.live ? 'Marty hugs ' + cur.name : 'Marty chomps ' + cur.name) : step >= n && n ? s.why : 'Marty looks at the losers...'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(' + (host ? 130 : 92) + 'px,1fr))', gap: 10, width: '100%' } }, list.map((p, i) => { const act = step === i, done = step > i, dead = !p.live; return h('div', { key: p.u, style: { position: 'relative', borderRadius: 16, padding: 8, background: done || act ? (dead ? 'rgba(127,29,29,.5)' : 'rgba(21,128,61,.4)') : 'rgba(255,255,255,.07)', border: '3px solid ' + (act ? '#fcd34d' : done ? (dead ? '#ef4444' : '#4ade80') : 'rgba(255,255,255,.12)'), fontWeight: 900, fontSize: host ? 18 : 13, transform: act ? 'scale(1.08)' : 'scale(1)', transition: 'all .3s', animation: done && !dead ? 'mtyGlow 1.6s infinite' : 'none', opacity: done && dead ? .7 : 1 } },
-            h('div', { style: { animation: act && dead ? 'mtySquish 1.2s ease-in .5s forwards' : 'none', display: 'flex', justifyContent: 'center' } }, h(MonsterAvatar, { attributes: p.avatar, size: host ? 80 : 56 })),
-            done && dead && h('div', { style: { position: 'absolute', left: '15%', right: '15%', top: '32%', height: 22, borderRadius: 12, background: '#b91c1c' } }),
-            h('div', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, p.name + (p.u === uid ? ' (YOU)' : '')),
-            done && h('div', { className: 'mty-pop', style: { color: dead ? '#fca5a5' : '#86efac', fontSize: host ? 16 : 11, letterSpacing: '.1em' } }, dead ? 'EATEN' : 'HUGGED')); })));
-};
-
 /* ---------- End ---------- */
 const MtyEnd = ({ s, uid, host, goBack }) => {
     const h = React.createElement, [w, hh] = useWinW(), win = s.winner, mineWin = win && win.u === uid, all = s.all || [];
@@ -6352,6 +6337,11 @@ const MtyView = ({ s, uid, send, host, live, goBack }) => {
         case 'wheel': return h(MtyWheelScene, { key: s.tid, s, uid, host });
         case 'melt': return h(MtyMelt, { key: s.tid, s, send, host, live });
         case 'dash': return h(MtyDash, { key: s.tid, s, send, host, live, uid });
+        case 'hide': return h(MtyHide, { key: s.tid, s, send, host, live });
+        case 'hidr': return h(MtyHideRev, { key: s.tid, s, uid, host });
+        case 'lun': return h(MtyLun, { key: s.tid, s, send, host, live });
+        case 'lunr': return h(MtyLunRev, { key: s.tid, s, uid, host });
+        case 'thr': return h(MtyThr, { key: s.tid, s, send, host, live });
         case 'fate': return h(MtyFate, { key: s.tid, s, uid, host });
         case 'end': return h(MtyEnd, { s, uid, host, goBack });
         default: return h(MtyCard, { s: { title: s.msg || 'Hang tight...', mood: 'idle', arms: 'down' }, host });
@@ -6362,7 +6352,7 @@ const MartyClient = () => {
     const uid = (() => { try { return localStorage.getItem('blersjda_uid'); } catch (e) { return ''; } })();
     const send = (o) => { try { window.__bConn && window.__bConn.send({ type: 'M_SUB', userId: uid, ...o }); } catch (e) { } };
     useEffect(() => {
-        const f = (e) => { const d = e.detail || {}, ty = d.type; if (ty === 'M_S') { if (d.m === 'mq') setS(p => p && p.m === 'melt' && p.tid === d.tid ? { ...p, q: d.q, ch: d.ch, qi: d.qi, sc: d.sc, ok: d.ok } : p); else setS({ ...d, dl: Date.now() + (d.t || 0) * 1000 - 300 }); } else if (ty === 'STATE_WAITING' || ty === 'KICKED' || ty === 'LOBBY_JOINED') setS(null); };
+        const f = (e) => { const d = e.detail || {}, ty = d.type; if (ty === 'M_S') { if (['tmq', 'tms', 'tmi', 'tmo'].includes(d.m)) window.dispatchEvent(new CustomEvent('mty-ev', { detail: d })); else if (d.m === 'mq') setS(p => p && p.m === 'melt' && p.tid === d.tid ? { ...p, q: d.q, ch: d.ch, qi: d.qi, sc: d.sc, ok: d.ok } : p); else setS({ ...d, dl: Date.now() + (d.t || 0) * 1000 - 300 }); } else if (ty === 'STATE_WAITING' || ty === 'KICKED' || ty === 'LOBBY_JOINED') setS(null); };
         window.addEventListener('bl-host-msg', f); return () => window.removeEventListener('bl-host-msg', f);
     }, []);
     if (!s) return null;
@@ -6378,11 +6368,166 @@ const MartyPanel = ({ g }) => {
         h('div', { style: { ...card, overflowX: 'auto' } }, h('table', { style: { width: '100%', fontWeight: 700, fontSize: 14 } }, h('thead', null, h('tr', { style: { color: '#f9a8d4', textAlign: 'left' } }, ['Player', 'Pts', 'Right', 'Death games', 'Survived', 'Final step', 'Result'].map(c => h('th', { key: c, style: { padding: '4px 8px' } }, c)))),
             h('tbody', null, g.players.map(p => { const s = (M.stats || {})[p.userId] || {}; return h('tr', { key: p.userId, style: { borderTop: '1px solid #fff2' } }, [p.name, p.score, s.c || 0, s.d || 0, s.sv || 0, s.steps == null ? '-' : s.steps, s.fate || ''].map((c, i) => h('td', { key: i, style: { padding: '4px 8px' } }, c))); })))),
         (M.rounds || []).map((r, i) => h('div', { key: i, style: card }, h('div', { style: { fontWeight: 900, color: '#fb7185' } }, 'QUESTION ' + r.n + (r.adult ? ' (adult)' : '')), h('div', { style: { fontWeight: 800 } }, r.q), h('div', { style: { color: '#86efac', fontSize: 13, fontWeight: 800 } }, 'Answer: ' + r.ans), h('div', { style: { fontSize: 12, color: '#a5f3fc', fontWeight: 700 } }, 'Right: ' + (r.res.filter(x => x.ok).map(x => pn(x.u)).join(', ') || 'nobody') + ' | Wrong: ' + (r.res.filter(x => !x.ok).map(x => pn(x.u)).join(', ') || 'nobody')),
-            r.death && h('div', { style: { marginTop: 4, fontSize: 13, color: '#fca5a5', fontWeight: 800 } }, r.death.t === 'wheel' ? 'Wheel: ' + pn(r.death.v) + (r.death.out === 'shrimp' ? ' lived (Shrimp)' : ' was eaten') : (r.death.t === 'melt' ? 'Math Meltpot' : 'Stitch Run') + ': ' + (r.death.why || '')))),
+            r.death && h('div', { style: { marginTop: 4, fontSize: 13, color: '#fca5a5', fontWeight: 800 } }, r.death.t === 'wheel' ? 'Wheel: ' + pn(r.death.v) + (r.death.out === 'shrimp' ? ' lived (Shrimp)' : ' was eaten') : r.death.t === 'hide' ? 'Hide from Marty: ' + pn(r.death.v) + (r.death.out === 'found' ? ' was found and eaten' : ' hid well and lived') : ({ melt: 'Math Meltpot', dash: 'Stitch Run', lun: 'Lowest Unique Number', thr: 'Thread Memory' }[r.death.t] || 'Death game') + ': ' + (r.death.why || '')))),
         (M.final || []).length > 0 && h('div', { style: card }, h('div', { style: { fontWeight: 900, color: '#fcd34d', marginBottom: 6 } }, 'THE ESCAPE'), M.final.map((r, i) => h('div', { key: i, style: { fontSize: 13, fontWeight: 700, marginBottom: 4 } }, 'Q' + (i + 1) + ': ' + r.q + ' (' + r.ans + ') - ' + r.res.map(x => pn(x.u) + ' ' + (x.ok ? '+' : '') + x.pos).join(', ') + (r.swaps.length ? ' | ' + r.swaps.map(x => pn(x.g) + ' stole ' + pn(x.l) + "'s life").join(', ') : '')))));
 };
+/* ================= MARTY: Hide from Marty / Lowest Unique Number / Thread Memory + head-explode & choke visuals ================= */
+(() => { const st = document.createElement('style'); st.id = 'mty-css2'; st.textContent = `
+@keyframes mtyInflate{0%{transform:scale(1);filter:none}30%{transform:scale(1.15) rotate(-3deg)}50%{transform:scale(1.3) rotate(3deg);filter:saturate(2) hue-rotate(-30deg)}70%{transform:scale(1.45) rotate(-4deg);filter:saturate(3) hue-rotate(-50deg) brightness(1.2)}100%{transform:scale(1.6);filter:saturate(4) hue-rotate(-60deg) brightness(1.4)}}
+@keyframes mtyShard{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.5);opacity:0}}
+@keyframes mtyRing{0%{transform:scale(.2);opacity:.95}100%{transform:scale(3.2);opacity:0}}
+@keyframes mtyEye{0%{transform:translate(0,0) scale(1)}100%{transform:translate(var(--dx),var(--dy)) scale(1.1)}}
+@keyframes mtyLoop{0%{transform:scale(1.5,1.35)}100%{transform:scale(.62,.7)}}
+@keyframes mtyPullL{0%{transform:translate(0,0)}100%{transform:translate(-12px,-5px)}}
+@keyframes mtyPullR{0%{transform:translate(0,0)}100%{transform:translate(12px,-5px)}}
+@keyframes mtyChokeFace{0%{filter:none;transform:none}40%{filter:hue-rotate(160deg) saturate(1.8);transform:scale(1.06,.94) rotate(-3deg)}70%{filter:hue-rotate(200deg) saturate(2.4) brightness(.85);transform:scale(1.1,.9) rotate(3deg)}100%{filter:grayscale(.7) brightness(.7);transform:rotate(16deg) translateY(10%)}}
+@keyframes mtyLit{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1.06)}}
+@keyframes mtyCone{0%,100%{opacity:.5}50%{opacity:1}}
+.mty-spool{border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mty-spool:disabled{cursor:default}
+`; document.head.appendChild(st); })();
+const mtyBoomSfx = () => { mtyTone(70, .5, 'sawtooth', .12); mtyTone(45, .7, 'square', .1, .05); mtyTone(900, .12, 'square', .05, .02); mtyTone(300, .3, 'sawtooth', .06, .1); };
+const mtyChokeSfx = () => { for (let i = 0; i < 6; i++) mtyTone(320 - i * 38, .22, 'sawtooth', .05, i * .25); mtyTone(90, .5, 'square', .07, 1.5); };
+
+/* ---------- hiding spots (hand drawn SVG, 100x100) ---------- */
+const MTY_SPOTS = [
+    { n: 'Wardrobe', d: (h) => [h('rect', { key: 1, x: 16, y: 4, width: 68, height: 8, rx: 3, fill: '#6b3f1d', stroke: '#2a1a0c', strokeWidth: 2 }), h('rect', { key: 2, x: 20, y: 10, width: 60, height: 82, rx: 3, fill: '#9a6330', stroke: '#2a1a0c', strokeWidth: 2.5 }), h('rect', { key: 3, x: 25, y: 16, width: 23, height: 70, rx: 2, fill: '#b27a40', stroke: '#6b3f1d', strokeWidth: 1.5 }), h('rect', { key: 4, x: 52, y: 16, width: 23, height: 70, rx: 2, fill: '#b27a40', stroke: '#6b3f1d', strokeWidth: 1.5 }), h('rect', { key: 5, x: 48.5, y: 12, width: 3.5, height: 78, fill: '#050208' }), h('circle', { key: 6, cx: 50.2, cy: 40, r: 1.2, fill: '#fff' }), h('circle', { key: 7, cx: 50.2, cy: 44, r: 1.2, fill: '#fff' }), h('circle', { key: 8, cx: 44, cy: 54, r: 2.6, fill: '#fcd34d', stroke: '#92400e' }), h('circle', { key: 9, cx: 56, cy: 54, r: 2.6, fill: '#fcd34d', stroke: '#92400e' }), h('rect', { key: 10, x: 24, y: 92, width: 8, height: 5, fill: '#2a1a0c' }), h('rect', { key: 11, x: 68, y: 92, width: 8, height: 5, fill: '#2a1a0c' })] },
+    { n: 'Clock', d: (h) => [h('path', { key: 1, d: 'M26 10L50 0L74 10Z', fill: '#6b3f1d', stroke: '#2a1a0c', strokeWidth: 2 }), h('rect', { key: 2, x: 28, y: 8, width: 44, height: 28, rx: 4, fill: '#8a5a2b', stroke: '#2a1a0c', strokeWidth: 2.5 }), h('circle', { key: 3, cx: 50, cy: 22, r: 11, fill: '#fef3c7', stroke: '#92400e', strokeWidth: 2 }), h('path', { key: 4, d: 'M50 22V14M50 22L56 25', stroke: '#2a1a0c', strokeWidth: 2, strokeLinecap: 'round' }), [0, 1, 2, 3].map(i => h('circle', { key: 'm' + i, cx: 50 + 8.5 * Math.sin(i * 1.57), cy: 22 - 8.5 * Math.cos(i * 1.57), r: .9, fill: '#2a1a0c' })), h('path', { key: 5, d: 'M32 36H68V92H32Z', fill: '#9a6330', stroke: '#2a1a0c', strokeWidth: 2.5 }), h('rect', { key: 6, x: 38, y: 42, width: 24, height: 40, rx: 4, fill: '#150d06', stroke: '#fcd34d', strokeWidth: 2 }), h('path', { key: 7, d: 'M50 44V68', stroke: '#fcd34d', strokeWidth: 2 }), h('circle', { key: 8, cx: 50, cy: 71, r: 5.5, fill: '#fcd34d', stroke: '#92400e', strokeWidth: 1.5 }), h('rect', { key: 9, x: 26, y: 90, width: 48, height: 7, rx: 2, fill: '#6b3f1d', stroke: '#2a1a0c', strokeWidth: 2 })] },
+    { n: 'Bathtub', d: (h) => [h('path', { key: 1, d: 'M8 60H92V72Q92 88 76 88H24Q8 88 8 72Z', fill: '#f1f5f9', stroke: '#334155', strokeWidth: 2.5 }), h('rect', { key: 2, x: 4, y: 55, width: 92, height: 8, rx: 4, fill: '#e2e8f0', stroke: '#334155', strokeWidth: 2 }), [[70, 58, 5], [80, 56, 3.5], [62, 57, 3], [88, 59, 3]].map((b, i) => h('circle', { key: 'b' + i, cx: b[0], cy: b[1], r: b[2], fill: '#fff', stroke: '#93c5fd', strokeWidth: 1 })), h('circle', { key: 3, cx: 20, cy: 92, r: 4, fill: '#fcd34d', stroke: '#92400e' }), h('circle', { key: 4, cx: 80, cy: 92, r: 4, fill: '#fcd34d', stroke: '#92400e' }), h('path', { key: 5, d: 'M88 55V38H76', stroke: '#94a3b8', strokeWidth: 3, fill: 'none', strokeLinecap: 'round' }), h('path', { key: 6, d: 'M6 8H94', stroke: '#94a3b8', strokeWidth: 3, strokeLinecap: 'round' }), h('path', { key: 7, d: 'M10 8H58V54Q53 59 48 54Q43 59 38 54Q33 59 28 54Q23 59 18 54Q13 59 10 54Z', fill: '#a78bfa', stroke: '#4c1d95', strokeWidth: 2 }), [20, 30, 40, 50].map(x => h('path', { key: 's' + x, d: 'M' + x + ' 10V50', stroke: '#c4b5fd', strokeWidth: 2.5 })), [14, 30, 46].map(x => h('circle', { key: 'r' + x, cx: x, cy: 8, r: 2.6, fill: 'none', stroke: '#cbd5e1', strokeWidth: 1.6 }))] },
+    { n: 'Barrel', d: (h) => [h('path', { key: 1, d: 'M24 24Q10 56 24 90H76Q90 56 76 24Z', fill: '#a16207', stroke: '#2a1a0c', strokeWidth: 2.5 }), [36, 52, 68].map(x => h('path', { key: 'p' + x, d: 'M' + x + ' 24Q' + (x + (x - 50) * .12) + ' 56 ' + x + ' 90', stroke: '#713f12', strokeWidth: 1.4, fill: 'none' })), h('ellipse', { key: 2, cx: 50, cy: 24, rx: 26, ry: 8, fill: '#ca8a04', stroke: '#2a1a0c', strokeWidth: 2.5 }), h('ellipse', { key: 3, cx: 50, cy: 24, rx: 20, ry: 5, fill: '#150d06' }), [[34, 15], [54, 17], [75, 14]].map((b, i) => h('path', { key: 'b' + i, d: 'M' + (b[0] - 4) + ' ' + (b[1] + 29) + 'H' + (b[0] + 12 + i * 3) + 'V' + (b[1] + 36) + 'H' + (b[0] - 4) + 'Z', fill: '#475569', opacity: 0 })), [38, 56, 76].map(y => h('path', { key: 'c' + y, d: 'M' + (y === 56 ? 12.5 : 17) + ' ' + y + 'Q50 ' + (y + 7) + ' ' + (y === 56 ? 87.5 : 83) + ' ' + y, stroke: '#475569', strokeWidth: 6, fill: 'none' })), h('path', { key: 4, d: 'M17 38Q50 45 83 38M12.5 56Q50 63 87.5 56M17 76Q50 83 83 76', stroke: '#94a3b8', strokeWidth: 1.4, fill: 'none' })] },
+    { n: 'Fridge', d: (h) => [h('rect', { key: 1, x: 22, y: 6, width: 56, height: 88, rx: 7, fill: '#e2e8f0', stroke: '#334155', strokeWidth: 2.5 }), h('path', { key: 2, d: 'M22 36H78', stroke: '#334155', strokeWidth: 2.5 }), h('rect', { key: 3, x: 66, y: 14, width: 4, height: 14, rx: 2, fill: '#475569' }), h('rect', { key: 4, x: 66, y: 42, width: 4, height: 26, rx: 2, fill: '#475569' }), h('rect', { key: 5, x: 30, y: 46, width: 9, height: 9, rx: 2, fill: '#ef4444' }), h('circle', { key: 6, cx: 36, cy: 66, r: 4.5, fill: '#3b82f6' }), h('rect', { key: 7, x: 30, y: 16, width: 14, height: 12, fill: '#fde047', stroke: '#a16207' }), h('path', { key: 8, d: 'M32 20H42M32 23H40M32 26H38', stroke: '#92400e', strokeWidth: 1 }), h('rect', { key: 9, x: 28, y: 94, width: 8, height: 4, fill: '#334155' }), h('rect', { key: 10, x: 64, y: 94, width: 8, height: 4, fill: '#334155' }), h('path', { key: 11, d: 'M26 90H70', stroke: '#fff', strokeWidth: 2, opacity: .5 })] },
+    { n: 'Plant', d: (h) => [[-52, 30], [-26, 38], [0, 42], [26, 38], [52, 30]].map((l, i) => h('g', { key: 'l' + i, transform: 'rotate(' + l[0] + ' 50 64)' }, h('ellipse', { cx: 50, cy: 64 - l[1], rx: 11, ry: l[1], fill: i % 2 ? '#16a34a' : '#22c55e', stroke: '#14532d', strokeWidth: 2 }), h('path', { d: 'M50 ' + (64 - l[1] * 1.7) + 'V62', stroke: '#14532d', strokeWidth: 1.5 }))).concat([h('path', { key: 1, d: 'M30 68H70L64 94H36Z', fill: '#c2410c', stroke: '#431407', strokeWidth: 2.5 }), h('rect', { key: 2, x: 27, y: 62, width: 46, height: 9, rx: 3, fill: '#ea580c', stroke: '#431407', strokeWidth: 2.5 }), h('path', { key: 3, d: 'M38 76L42 90M50 76V90M62 76L58 90', stroke: '#9a3412', strokeWidth: 1.5 })]) },
+];
+const MtySpot = ({ i, size = '100%' }) => { const h = React.createElement; return h('svg', { viewBox: '0 0 100 100', style: { display: 'block', width: size, height: 'auto', aspectRatio: '1 / 1' } }, h('rect', { width: 100, height: 100, fill: 'url(#mtyWall)' }), h('rect', { y: 94, width: 100, height: 6, fill: '#150c27' }), MTY_SPOTS[i].d(h)); };
+const MtyWallDefs = () => { const h = React.createElement; return h('svg', { width: 0, height: 0, style: { position: 'absolute' } }, h('defs', null, h('linearGradient', { id: 'mtyWall', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: 0, stopColor: '#3b2466' }), h('stop', { offset: 1, stopColor: '#1f1238' })))); };
+
+/* ---------- Hide from Marty: play ---------- */
+const MtyHide = ({ s, send, host, live }) => {
+    const h = React.createElement, [sel, setSel] = useState([]), left = useLeft(s.dl), role = host ? 'host' : s.role, v = s.victim, [w] = useWinW();
+    const pick = (i) => { if (host || role === 'watch' || left <= 0) return; const n = role === 'hider' ? [i] : (sel.includes(i) ? sel.filter(x => x !== i) : [...sel, i].slice(-2)); setSel(n); mtyTone(520 + i * 60, .07, 'sine', .06); send({ k: 'hp', tid: s.tid, s: n }); };
+    const msg = role === 'hider' ? 'HIDE! Pick your spot. The others choose where Marty looks.' : role === 'voter' ? v.name + ' is hiding. Pick 2 spots for Marty to search.' : host ? v.name + ' is hiding. The survivors choose 2 spots for Marty to search.' : 'Watching ' + v.name + ' hide...';
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', gap: 10, maxWidth: host ? 1000 : 560 } }, h(MtyWallDefs),
+        h('div', { style: { width: '100%', display: 'flex', alignItems: 'center', gap: 10 } }, h('span', { style: { ...sFont, color: '#fda4af', fontSize: host ? 26 : 18, whiteSpace: 'nowrap' } }, 'HIDE FROM MARTY'), h(MtyBar, { dl: s.dl, tot: s.tot }), h(MtyTm, { dl: s.dl })),
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 10 } }, h(MonsterAvatar, { attributes: v.avatar, size: host ? 60 : 44 }), h('div', { style: { fontWeight: 900, fontSize: host ? 26 : 16, textAlign: 'left', lineHeight: 1.15 } }, msg)),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: host ? 16 : 10, width: '100%' } }, MTY_SPOTS.map((sp, i) => { const on = sel.includes(i); return h('button', { key: i, onClick: () => pick(i), disabled: host || role === 'watch' || left <= 0, className: 'mty-spool', style: { borderRadius: 18, overflow: 'hidden', border: '4px solid ' + (on ? (role === 'hider' ? '#4ade80' : '#fcd34d') : 'rgba(255,255,255,.15)'), boxShadow: on ? '0 0 22px ' + (role === 'hider' ? '#4ade80' : '#fcd34d') : 'none', transform: on ? 'scale(1.04)' : 'scale(1)', transition: 'all .15s', position: 'relative', background: '#1f1238' } }, h(MtySpot, { i }), h('div', { style: { position: 'absolute', left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,.6)', fontWeight: 900, fontSize: host ? 18 : 12, padding: '2px 0', color: '#fff' } }, sp.n), on && h('div', { style: { position: 'absolute', top: 4, right: 4 } }, role === 'hider' ? MI.check(host ? 28 : 22) : MI.heart(host ? 28 : 22, '#fcd34d'))); })),
+        h('div', { style: { fontWeight: 800, color: '#a5f3fc', minHeight: 22 } }, host ? 'Locked in: ' + ((live && live.n) || 0) + ' / ' + ((live && live.tot) || 0) : role === 'hider' ? (sel.length ? 'Hiding in the ' + MTY_SPOTS[sel[0]].n + ' (tap another to move)' : 'Tap a spot') : role === 'voter' ? 'Picked ' + sel.length + ' / 2' : ''));
+};
+/* ---------- Hide from Marty: search reveal ---------- */
+const MtyHideRev = ({ s, uid, host }) => {
+    const h = React.createElement, [w, hh] = useWinW(), n = s.steps, step = mtyStep(s.tid, n + 1, 1600, 3000), v = s.victim, me = v.u === uid, over = step >= n, cur = step >= 0 && step < n ? s.searched[step] : -1;
+    const foundIdx = s.found ? s.searched.indexOf(s.hs) : -1, foundNow = s.found && step >= foundIdx && foundIdx >= 0 && step >= 0;
+    useEffect(() => { if (step >= 0 && step < n) { mtyTone(300, .1, 'square', .05); if (s.found && step === foundIdx) setTimeout(mtyChompSfx, 700); } else if (over && step >= 0) { if (s.found) mtyTone(90, .5, 'sawtooth', .08); else mtyHugSfx(); } }, [step]);
+    const msz = host ? 80 : 58;
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', gap: 10, maxWidth: host ? 1000 : 560, overflow: 'hidden' } }, h(MtyWallDefs), mtyHead('MARTY SEARCHES', '#fda4af', host ? 40 : 26),
+        h('div', { style: { fontWeight: 900, minHeight: 28, fontSize: host ? 28 : 17, color: over ? (s.found ? '#fca5a5' : '#86efac') : '#e9d5ff' } }, step < 0 ? 'Marty sniffs around for ' + v.name + '...' : over ? (s.found ? (me ? 'Marty found YOU.' : v.name + ' got eaten.') : (me ? 'You hid well. You live!' : v.name + ' hid well and lives!')) : cur >= 0 ? (foundNow && s.hs === cur ? v.name + ' was in the ' + MTY_SPOTS[cur].n + '!' : 'Marty checks the ' + MTY_SPOTS[cur].n + '...') : ''),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: host ? 16 : 10, width: '100%', paddingTop: 14 } }, MTY_SPOTS.map((sp, i) => {
+            const idx = s.searched.indexOf(i), checked = idx >= 0 && idx < n && step >= idx && step >= 0, active = cur === i, isH = i === s.hs, caught = isH && s.found && checked, safeShow = isH && !s.found && over;
+            return h('div', { key: i, style: { position: 'relative', borderRadius: 18, border: '4px solid ' + (caught ? '#ef4444' : active ? '#fcd34d' : checked ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.12)'), background: '#1f1238', transition: 'border-color .2s', animation: active && !caught ? 'mtyShake .5s ease-in-out 3' : 'none', opacity: checked && !active && !caught ? .6 : 1 } },
+                h('div', { style: { borderRadius: 14, overflow: 'hidden', position: 'relative' } }, h(MtySpot, { i }), active && h('div', { style: { position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 0%,rgba(253,230,138,.65),transparent 72%)', animation: 'mtyCone 1s infinite' } }), caught && h('div', { style: { position: 'absolute', inset: 0, background: 'radial-gradient(circle,rgba(220,38,38,.75),rgba(127,29,29,.6))', animation: 'mtyPop .4s both' } })),
+                (caught || safeShow) && h('div', { style: { position: 'absolute', left: '50%', bottom: 8, transform: 'translateX(-50%)', animation: caught ? 'mtySquish 1.1s ease-in .9s forwards' : 'mtyPop .5s both', zIndex: 3 } }, h(MonsterAvatar, { attributes: v.avatar, size: msz })),
+                safeShow && h('div', { style: { position: 'absolute', left: '40%', top: '10%', animation: 'mtyHeart 1.6s ease-out infinite', zIndex: 4 } }, MI.heart(24)),
+                active && h('div', { style: { position: 'absolute', right: -10, top: -28, zIndex: 5 } }, h(MartyDoll, { mood: caught ? 'chomp' : 'idle', arms: caught ? 'up' : 'pump', bleed: caught, size: host ? 80 : 56, bob: false })),
+                step >= 0 && h('div', { style: { position: 'absolute', top: 4, left: 4, background: 'rgba(0,0,0,.7)', borderRadius: 99, padding: '1px 8px', fontWeight: 900, fontSize: host ? 15 : 11, display: 'flex', alignItems: 'center', gap: 4 } }, MI.heart(host ? 14 : 11, '#fcd34d'), s.counts[i]),
+                checked && !active && !caught && h('div', { style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...sFont, fontSize: host ? 24 : 16, color: '#fff', textShadow: '0 2px 6px #000' } }, 'EMPTY'),
+                h('div', { style: { position: 'absolute', left: 0, right: 0, bottom: -1, background: 'rgba(0,0,0,.6)', fontWeight: 900, fontSize: host ? 16 : 11, padding: '1px 0', borderRadius: '0 0 14px 14px' } }, sp.n));
+        })),
+        h('div', { style: { fontWeight: 700, color: '#a5f3fc', fontSize: host ? 18 : 12 } }, 'Heart count = survivor votes. Marty searches the 2 most voted spots.'));
+};
+
+/* ---------- Head explosion & choke (built from the player's own avatar) ---------- */
+const MtyBoom = ({ avatar, size, done }) => {
+    const h = React.createElement, [ph, setPh] = useState(done ? 2 : 0);
+    useEffect(() => { if (done) return; mtyTone(180, .9, 'sawtooth', .05); mtyTone(260, .8, 'sine', .04, .1); const t = setTimeout(() => { setPh(1); mtyBoomSfx(); }, 900), t2 = setTimeout(() => setPh(2), 2300); return () => { clearTimeout(t); clearTimeout(t2); }; }, []);
+    const cells = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const i = r * 3 + c; cells.push({ r, c, dx: ((c - 1) * (90 + (i * 17) % 50) + (c === 1 ? (i % 2 ? 40 : -40) : 0)) + 'px', dy: ((r - 1) * (80 + (i * 11) % 40) - 30) + 'px', rot: (((i * 61) % 360) - 180) + 'deg' }); }
+    const T = 33.34;
+    if (ph === 2) return h('div', { style: { position: 'relative', width: size, height: size, margin: '0 auto' } }, h('svg', { viewBox: '0 0 100 100', width: '100%', height: '100%' }, h('path', { d: 'M50 22Q70 14 80 34Q96 44 82 62Q86 82 60 80Q44 94 30 78Q8 72 20 54Q6 36 28 32Q36 14 50 22Z', fill: '#991b1b' }), [[30, 40, 6], [64, 36, 5], [50, 60, 8], [74, 66, 4], [24, 66, 4]].map((b, i) => h('circle', { key: i, cx: b[0], cy: b[1], r: b[2], fill: '#dc2626' })), h('circle', { cx: 42, cy: 48, r: 5, fill: '#fff' }), h('circle', { cx: 43, cy: 49, r: 2.4, fill: '#111' })));
+    return h('div', { style: { position: 'relative', width: size, height: size, margin: '0 auto', overflow: 'visible' } },
+        h('div', { style: { position: 'absolute', inset: 0, animation: ph === 0 ? 'mtyInflate .9s ease-in forwards' : 'none', transform: ph === 1 ? 'scale(1.6)' : undefined } }, cells.map((k, i) => h('div', { key: i, style: { position: 'absolute', inset: 0, clipPath: 'inset(' + k.r * T + '% ' + (100 - (k.c + 1) * T) + '% ' + (100 - (k.r + 1) * T) + '% ' + k.c * T + '%)', animation: ph === 1 ? 'mtyShard 1.3s cubic-bezier(.1,.7,.3,1) forwards' : 'none', '--dx': k.dx, '--dy': k.dy, '--rot': k.rot } }, h(MonsterAvatar, { attributes: avatar, size })))),
+        ph === 1 && h('div', { style: { position: 'absolute', left: '50%', top: '50%', width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, borderRadius: '50%', background: 'radial-gradient(circle,#fff,#fde047 40%,transparent 70%)', animation: 'mtyRing .7s ease-out forwards', pointerEvents: 'none' } }),
+        ph === 1 && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => h('div', { key: 'b' + i, style: { position: 'absolute', left: '50%', top: '40%', width: 9 + (i % 3) * 4, height: 9 + (i % 3) * 4, borderRadius: '50%', background: i % 4 === 0 ? '#fca5a5' : '#dc2626', '--dx': Math.round(Math.cos(i * .52) * (60 + (i % 4) * 30)) + 'px', '--dy': Math.round(Math.sin(i * .52) * (60 + (i % 3) * 30) - 20) + 'px', animation: 'mtyDrop 1.2s ease-out forwards' } })),
+        ph === 1 && [[-1, '30%'], [1, '62%']].map((e, i) => h('div', { key: 'e' + i, style: { position: 'absolute', left: e[1], top: '36%', width: size * .17, height: size * .17, borderRadius: '50%', background: '#fff', border: '2px solid #b91c1c', '--dx': (e[0] * 70) + 'px', '--dy': (-60 - i * 20) + 'px', animation: 'mtyEye 1s ease-out forwards' } }, h('div', { style: { position: 'absolute', left: '35%', top: '35%', width: '40%', height: '40%', borderRadius: '50%', background: '#111' } }))),
+        ph <= 1 && h('div', { style: { position: 'absolute', left: 0, right: 0, top: -size * .28, textAlign: 'center', ...sFont, fontSize: size * .34, color: ph ? '#fde047' : '#fca5a5', animation: 'mtyPop .3s both', textShadow: '0 3px 10px #000' } }, ph ? 'BOOM' : '...'));
+};
+const MtyChoke = ({ avatar, size, done }) => {
+    const h = React.createElement;
+    useEffect(() => { if (!done) mtyChokeSfx(); }, []);
+    const hand = (x, y) => h('g', null, h('circle', { cx: x, cy: y, r: 7, fill: '#e0b97d', stroke: '#3b2a1a', strokeWidth: 1.6 }), h('circle', { cx: x, cy: y, r: 2.2, fill: '#3b2a1a' }));
+    const loopSt = done ? { transform: 'scale(.62,.7)' } : { animation: 'mtyLoop 1.7s ease-in .3s forwards' };
+    return h('div', { style: { position: 'relative', width: size, height: size, margin: '0 auto', overflow: 'visible' } },
+        h('div', { style: { width: '100%', height: '100%', transformOrigin: '50% 100%', ...(done ? { filter: 'grayscale(.7) brightness(.7)', transform: 'rotate(16deg) translateY(10%)' } : { animation: 'mtyChokeFace 2.1s ease-in forwards' }) } }, h(MonsterAvatar, { attributes: avatar, size })),
+        h('svg', { viewBox: '0 0 100 100', style: { position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none' } },
+            h('g', { style: done ? { transform: 'translate(-12px,-5px)' } : { animation: 'mtyPullL 1.7s ease-in .3s forwards' } }, h('path', { d: 'M24 72Q-4 66 -20 48', stroke: '#ef4444', strokeWidth: 3.2, fill: 'none', strokeLinecap: 'round' }), hand(-22, 46)),
+            h('g', { style: done ? { transform: 'translate(12px,-5px)' } : { animation: 'mtyPullR 1.7s ease-in .3s forwards' } }, h('path', { d: 'M76 72Q104 66 120 48', stroke: '#ef4444', strokeWidth: 3.2, fill: 'none', strokeLinecap: 'round' }), hand(122, 46)),
+            h('ellipse', { cx: 50, cy: 70, rx: 28, ry: 8, fill: 'none', stroke: '#ef4444', strokeWidth: 4, strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke', style: { transformOrigin: '50px 70px', ...loopSt } })));
+};
+
+/* ---------- Fate (judgement): hug / chomp / explode / choke ---------- */
+const MtyFate = ({ s, uid, host }) => {
+    const h = React.createElement, [w, hh] = useWinW(), list = s.list || [], n = list.length, kind = s.kind || 'chomp', step = mtyStep(s.tid, n, 1300, 2300), cur = step >= 0 && step < n ? list[step] : null;
+    useEffect(() => { if (cur) { if (cur.live) mtyHugSfx(); else if (kind === 'chomp') mtyChompSfx(); } }, [step]);
+    const msz = Math.min(host ? hh * .34 : w * .55, hh * .26), asz = host ? 84 : 62, lab = kind === 'boom' ? 'EXPLODED' : kind === 'choke' ? 'CHOKED' : 'EATEN';
+    const say = (p) => p.live ? 'Marty hugs ' + p.name : kind === 'boom' ? p.name + "'s head explodes!" : kind === 'choke' ? 'Marty chokes ' + p.name : 'Marty chomps ' + p.name;
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 1100 : 560, gap: 10 } }, mtyHead(s.title || 'JUDGMENT', '#fda4af', host ? 44 : 28),
+        h('div', { style: { position: 'relative' } }, h(MartyDoll, { mood: cur ? (cur.live ? 'happy' : kind === 'boom' ? 'happy' : 'chomp') : 'idle', arms: cur ? (cur.live ? 'hug' : kind === 'choke' ? 'pump' : 'up') : 'pump', bleed: !!cur && !cur.live, size: msz }), cur && cur.live && [0, 1, 2].map(i => h('div', { key: step + '-' + i, style: { position: 'absolute', left: 30 + i * 30 + '%', top: '20%', animation: 'mtyHeart 1.6s ease-out ' + i * .25 + 's both', opacity: 0 } }, MI.heart(28)))),
+        h('div', { style: { fontWeight: 900, fontSize: host ? 28 : 18, minHeight: 28, color: cur ? (cur.live ? '#86efac' : '#fca5a5') : '#e9d5ff' } }, cur ? say(cur) : step >= n && n ? s.why : 'Marty looks at the losers...'),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(' + (host ? 140 : 100) + 'px,1fr))', gap: 12, width: '100%' } }, list.map((p, i) => { const act = step === i, done = step > i, dead = !p.live; return h('div', { key: p.u, style: { position: 'relative', zIndex: act ? 6 : 1, borderRadius: 16, padding: 8, background: done || act ? (dead ? 'rgba(127,29,29,.5)' : 'rgba(21,128,61,.4)') : 'rgba(255,255,255,.07)', border: '3px solid ' + (act ? '#fcd34d' : done ? (dead ? '#ef4444' : '#4ade80') : 'rgba(255,255,255,.12)'), fontWeight: 900, fontSize: host ? 18 : 13, transform: act ? 'scale(1.06)' : 'scale(1)', transition: 'all .3s', animation: done && !dead ? 'mtyGlow 1.6s infinite' : act && dead && kind === 'boom' ? 'mtyShake .3s linear 3' : 'none', opacity: done && dead && kind === 'chomp' ? .7 : 1 } },
+            act && dead && kind === 'boom' ? h(MtyBoom, { avatar: p.avatar, size: asz }) : act && dead && kind === 'choke' ? h(MtyChoke, { avatar: p.avatar, size: asz }) : done && dead && kind === 'boom' ? h(MtyBoom, { avatar: p.avatar, size: asz, done: true }) : done && dead && kind === 'choke' ? h(MtyChoke, { avatar: p.avatar, size: asz, done: true })
+                : h('div', { style: { animation: act && dead ? 'mtySquish 1.2s ease-in .5s forwards' : 'none', display: 'flex', justifyContent: 'center' } }, h(MonsterAvatar, { attributes: p.avatar, size: asz })),
+            done && dead && kind === 'chomp' && h('div', { style: { position: 'absolute', left: '15%', right: '15%', top: '32%', height: 22, borderRadius: 12, background: '#b91c1c' } }),
+            h('div', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 4 } }, p.name + (p.u === uid ? ' (YOU)' : '')),
+            done && h('div', { className: 'mty-pop', style: { color: dead ? '#fca5a5' : '#86efac', fontSize: host ? 16 : 11, letterSpacing: '.1em' } }, dead ? lab : 'HUGGED')); })));
+};
+
+/* ---------- Lowest Unique Number ---------- */
+const MtyLun = ({ s, send, host, live }) => {
+    const h = React.createElement, [w, hh] = useWinW(), [pick, setPick] = useState(0), left = useLeft(s.dl), you = !host && s.you && !s.ghost;
+    const go = (n) => { if (!you || left <= 0) return; setPick(n); mtyTone(300 + n * 18, .06, 'square', .05); send({ k: 'ln', tid: s.tid, n }); };
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', gap: 10, maxWidth: host ? 900 : 560 } },
+        h('div', { style: { width: '100%', display: 'flex', alignItems: 'center', gap: 10 } }, h('span', { style: { ...sFont, color: '#fda4af', fontSize: host ? 26 : 17, whiteSpace: 'nowrap' } }, 'LOWEST UNIQUE'), h(MtyBar, { dl: s.dl, tot: s.tot }), h(MtyTm, { dl: s.dl })),
+        h('div', { style: { color: '#e9d5ff', fontWeight: 800, fontSize: host ? 24 : 14 } }, 'Pick a number from 1 to 30. The LOWEST number nobody else picked lives. No unique number and everyone dies.'),
+        you ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 7, width: '100%' } }, Array.from({ length: 30 }, (_, i) => i + 1).map(n => h('button', { key: n, onClick: () => go(n), disabled: left <= 0, className: 'mty-ans', style: { background: pick === n ? '#16a34a' : 'linear-gradient(180deg,#7e22ce,#581c87)', justifyContent: 'center', padding: 0, minHeight: 52, fontSize: 22, borderRadius: 14, outline: pick === n ? '3px solid #fff' : 'none' } }, n)))
+            : h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 } }, h(MartyDoll, { mood: 'idle', arms: 'pump', size: mtyMsz(w, hh, host ? .22 : .4) }), h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' } }, (s.diers || []).map(d => h(MonsterAvatar, { key: d.u, attributes: d.avatar, size: host ? 56 : 40 }))), host && h('div', { style: { fontWeight: 900, fontSize: 24, color: '#a5f3fc' } }, 'Locked in: ' + ((live && live.n) || 0) + ' / ' + ((live && live.tot) || 0))),
+        you && h('div', { style: { fontWeight: 900, fontSize: 20, color: pick ? '#86efac' : '#fca5a5' } }, pick ? 'Your number: ' + pick : 'Pick a number!'));
+};
+const MtyLunRev = ({ s, uid, host }) => {
+    const h = React.createElement, rows = s.rows || [], wi = rows.findIndex(r => r.n === s.win), upto = wi >= 0 ? wi : rows.length - 1, step = mtyStep(s.tid, upto + 1, 900, 850);
+    useEffect(() => { if (step >= 0 && step <= upto) { const r = rows[step]; if (r.ps.length > 1) mtyTone(110, .25, 'sawtooth', .07); else if (r.n === s.win) mtyHugSfx(); else mtyTone(500, .08, 'sine', .05); } }, [step]);
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 900 : 560, gap: 8 } }, mtyHead('THE NUMBERS', '#fcd34d', host ? 40 : 28),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, width: '100%' } }, rows.slice(0, Math.max(0, step + 1)).map((r, i) => { const clash = r.ps.length > 1, win = r.n === s.win; return h('div', { key: r.n, className: 'mty-pop', style: { display: 'flex', alignItems: 'center', gap: 10, padding: '6px 12px', borderRadius: 14, background: win ? 'rgba(21,128,61,.5)' : clash ? 'rgba(127,29,29,.5)' : 'rgba(255,255,255,.08)', border: '3px solid ' + (win ? '#4ade80' : clash ? '#ef4444' : 'rgba(255,255,255,.15)') } }, h('span', { style: { ...sFont, fontSize: host ? 40 : 30, minWidth: 54 } }, r.n), h('div', { style: { display: 'flex', gap: 4, flex: 1, flexWrap: 'wrap' } }, r.ps.map(p => h('div', { key: p.u, style: { display: 'flex', alignItems: 'center', gap: 4, fontWeight: 800, fontSize: host ? 18 : 12 } }, h(MonsterAvatar, { attributes: p.avatar, size: host ? 44 : 32 }), p.name))), h('span', { style: { fontWeight: 900, letterSpacing: '.1em', fontSize: host ? 18 : 12, color: win ? '#86efac' : clash ? '#fca5a5' : '#c4b5fd' } }, win ? 'LOWEST UNIQUE' : clash ? 'CLASH' : 'UNIQUE')); })),
+        step > upto && h('div', { className: 'mty-pop', style: { ...sFont, fontSize: host ? 40 : 26, color: s.win ? '#86efac' : '#ef4444', marginTop: 8 } }, s.why));
+};
+
+/* ---------- Thread Memory ---------- */
+const MTY_THR = ['#ef4444', '#3b82f6', '#facc15', '#22c55e'], MTY_THR_D = ['#991b1b', '#1e3a8a', '#a16207', '#166534'], MTY_THR_F = [262, 330, 392, 523];
+const MtySpool = ({ c, lit, size, onClick, disabled }) => {
+    const h = React.createElement, col = MTY_THR[c], dk = MTY_THR_D[c], lines = []; for (let i = 0; i < 10; i++) lines.push(h('path', { key: i, d: 'M28 ' + (26 + i * 7) + 'l64 6', stroke: dk, strokeWidth: 1.6, opacity: .55 }));
+    return h('button', { className: 'mty-spool', onClick, disabled, style: { width: size, height: size, borderRadius: 24, background: lit ? 'radial-gradient(circle,' + col + '66,transparent 72%)' : 'rgba(255,255,255,.05)', animation: lit ? 'mtyLit .25s ease-out forwards' : 'none', transition: 'background .1s' } },
+        h('svg', { viewBox: '0 0 120 120', width: '100%', height: '100%', style: { filter: lit ? 'brightness(1.5) saturate(1.3) drop-shadow(0 0 14px ' + col + ')' : 'brightness(.82)', transition: 'filter .1s' } },
+            h('rect', { x: 28, y: 20, width: 64, height: 80, rx: 6, fill: col }), lines,
+            h('rect', { x: 36, y: 22, width: 8, height: 76, rx: 4, fill: '#fff', opacity: .28 }), h('rect', { x: 76, y: 22, width: 10, height: 76, rx: 4, fill: '#000', opacity: .18 }),
+            h('rect', { x: 18, y: 10, width: 84, height: 12, rx: 6, fill: '#d6a35c', stroke: '#6b3f1d', strokeWidth: 2.5 }), h('rect', { x: 18, y: 98, width: 84, height: 12, rx: 6, fill: '#d6a35c', stroke: '#6b3f1d', strokeWidth: 2.5 }),
+            h('path', { d: 'M92 64Q112 70 106 88Q100 102 112 108', stroke: col, strokeWidth: 3.5, fill: 'none', strokeLinecap: 'round' }), h('circle', { cx: 60, cy: 60, r: 0 })));
+};
+const MtyThr = ({ s, send, host, live }) => {
+    const h = React.createElement, [w, hh] = useWinW(), [lit, setLit] = useState(-1), [phase, setPhase] = useState('wait'), [r, setR] = useState(0), [taps, setTaps] = useState(0), [out, setOut] = useState(false), [ind, setInd] = useState(null), litT = useRef(0), you = !host && s.you && !s.ghost;
+    const flash = (c, ms) => { setLit(c); mtyTone(MTY_THR_F[c], ms / 1000, 'triangle', .09); clearTimeout(litT.current); litT.current = setTimeout(() => setLit(-1), ms); };
+    useEffect(() => {
+        const f = (e) => { const d = e.detail || {}; if (d.tid !== s.tid) return; if (d.m === 'tmq') { setPhase('watch'); setR(d.r); setTaps(0); setInd(null); } else if (d.m === 'tms') flash(d.c, 340); else if (d.m === 'tmi') { setPhase('input'); setTaps(0); setInd({ dl: Date.now() + d.tl * 1000, tot: d.tl }); } else if (d.m === 'tmo') { setInd(null); if (d.ok) setPhase('done'); else { setOut(true); setPhase('out'); mtyChokeSfx(); } } };
+        const ev = host ? 'mty-hev' : 'mty-ev'; window.addEventListener(ev, f); return () => { window.removeEventListener(ev, f); clearTimeout(litT.current); };
+    }, [s.tid]);
+    const tap = (c) => { if (!you || phase !== 'input' || out) return; flash(c, 200); setTaps(t => t + 1); send({ k: 'tm', tid: s.tid, c }); };
+    const sz = Math.min(host ? hh * .3 : (w - 60) / 2, hh * .26, 190), tm = (live && live.tm) || {};
+    const status = host ? 'Round ' + (tm.r || 0) : out ? 'TANGLED! You are out.' : phase === 'watch' ? 'WATCH CLOSELY' : phase === 'input' ? 'YOUR TURN: ' + taps + ' / ' + r : phase === 'done' ? 'Smooth! Wait for the others...' : 'Get ready...';
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', gap: 8, maxWidth: host ? 900 : 560 } }, mtyHead('THREAD MEMORY', '#fda4af', host ? 44 : 28),
+        h('div', { style: { color: '#e9d5ff', fontWeight: 800, fontSize: host ? 22 : 13 } }, 'Copy the thread pattern. The longest streak lives. Tangle up and Marty chokes you. A tie for first kills everyone.'),
+        h('div', { style: { ...sFont, fontSize: host ? 34 : 24, color: out ? '#f87171' : phase === 'input' ? '#86efac' : '#fcd34d', minHeight: 32 } }, status),
+        ind && !host && h('div', { key: ind.dl, style: { width: '100%' } }, h(MtyBar, { dl: ind.dl, tot: ind.tot })),
+        h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: host ? 18 : 12, justifyItems: 'center', opacity: out ? .4 : 1 } }, [0, 1, 2, 3].map(c => h(MtySpool, { key: c, c, lit: lit === c, size: sz, onClick: () => tap(c), disabled: !you || phase !== 'input' || out }))),
+        !you && !host && h('div', { style: { fontWeight: 800, color: '#fda4af' } }, 'Watching: ' + (s.diers || []).map(d => d.name).join(', ')),
+        host && h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' } }, (s.diers || []).map(d => { const o = tm.out && tm.out[d.u]; return h('div', { key: d.u, style: { display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 14, background: o ? 'rgba(127,29,29,.5)' : 'rgba(21,128,61,.35)', border: '2px solid ' + (o ? '#ef4444' : '#4ade80'), fontWeight: 900, fontSize: 18, opacity: o ? .8 : 1 } }, h(MonsterAvatar, { attributes: d.avatar, size: 40 }), d.name, h('span', { style: { color: o ? '#fca5a5' : '#86efac', fontSize: 13 } }, o ? 'OUT (' + ((tm.streak || {})[d.u] || 0) + ')' : tm.done && tm.done[d.u] ? 'READY' : '')); })));
+};
 /* ================= MARTY: host ================= */
-const MTY_T = { q: 20, rv: 7, wheel: MTY_W.total, melt: 30, dashPre: 4, dashCap: 32, fq: 12, fr: 7 };
+const MTY_T = { hide: 15, lun: 15, q: 20, rv: 7, wheel: MTY_W.total, melt: 30, dashPre: 4, dashCap: 32, fq: 12, fr: 7 };
 const MartyHost = ({ goBack, onGames }) => {
     const h = React.createElement;
     const [roomCode, setRoomCode] = useState(''), [players, setPlayers] = useState([]), [audience, setAudience] = useState([]), [tts, setTts] = useState(true), [fam, setFam] = useState(false);
@@ -6418,6 +6563,9 @@ const MartyHost = ({ goBack, onGames }) => {
             const ok = (data.c | 0) === mq.ans; if (ok) st.ms[u] = (st.ms[u] || 0) + 1;
             const q = mtyMath(); st.mq[u] = { ...q, qi: mq.qi + 1, sent: now }; send(u, 'M_S', { m: 'mq', tid: c.tid, q: q.q, ch: q.ch, qi: mq.qi + 1, sc: st.ms[u] || 0, ok });
         }
+        else if (data.k === 'hp' && c.m === 'hide' && now <= c.dl + 1000 && st.hide) { const hd = st.hide; const a = [...new Set((Array.isArray(data.s) ? data.s : []).map(x => x | 0).filter(x => x >= 0 && x < 6))]; if (u === hd.v) { if (a.length) hd.pick = a[0]; } else if (hd.voters.has(u)) hd.votes[u] = a.slice(0, 2); }
+        else if (data.k === 'ln' && c.m === 'lun' && isDier(u) && now <= c.dl + 1000) { const n = data.n | 0; if (n >= 1 && n <= 30) st.ln[u] = n; }
+        else if (data.k === 'tm' && c.m === 'thr' && isDier(u)) tmTap(u, data.c | 0);
         else if (data.k === 'dp' && c.m === 'dash' && isDier(u)) st.dp[u] = { x: +data.x || 0, dead: !!data.dead };
         else if (data.k === 'dd' && c.m === 'dash' && isDier(u) && !st.dd[u]) st.dd[u] = { t: Math.max(0, Math.min(+data.t || 0, MTY_T.dashCap)), ok: !!data.ok };
         setTick(x => x + 1);
@@ -6482,14 +6630,52 @@ const MartyHost = ({ goBack, onGames }) => {
         if (tops.length === 1) return { surv: [tops[0].u], why: tops[0].name + ' lasted longest and lives.' };
         return { surv: [], why: best >= MTY_T.dashCap - .05 ? 'Everyone survived the run. Marty hates that. Everyone is chomped.' : 'Dead heat. Marty hates ties. Everyone is chomped.' };
     };
+    const bcast = (o) => { const st = S.current, tid = st.cur.tid; [...st.players, ...st.audience].forEach(p => send(p.userId, 'M_S', { ...o, tid })); window.dispatchEvent(new CustomEvent('mty-hev', { detail: { ...o, tid } })); };
+    const tmTap = (u, c) => { const st = S.current, tm = st.tm; if (!tm || tm.phase !== 'input' || tm.out[u] || tm.done[u] || !tm.active.includes(u)) return; const tid = st.cur.tid; if (tm.seq[tm.idx[u]] === c) { tm.idx[u]++; if (tm.idx[u] >= tm.r) { tm.done[u] = true; send(u, 'M_S', { m: 'tmo', tid, ok: true, r: tm.r }); } } else { tm.out[u] = true; tm.streak[u] = tm.r - 1; send(u, 'M_S', { m: 'tmo', tid, ok: false, streak: tm.r - 1 }); } };
+    const thrGame = async (diers) => {
+        const st = S.current, ids = diers.map(d => d.u); st.diers = ids; const tm = st.tm = { phase: 'watch', seq: [], idx: {}, done: {}, out: {}, streak: {}, r: 0, active: [...ids] }; ids.forEach(u => tm.streak[u] = 0);
+        show('thr', 240, { diers }, (u) => ({ you: isDier(u) })); speak('Thread Memory! Copy the pattern.'); await waitUntil(3000); let result = null;
+        for (let r = 1; r <= 10 && !result; r++) {
+            tm.seq.push(mtyRand(4)); tm.r = r; tm.phase = 'watch'; ids.forEach(u => { tm.idx[u] = 0; delete tm.done[u]; }); bcast({ m: 'tmq', r }); setTick(x => x + 1); await sleep(900); chk();
+            const gap = Math.max(420, 720 - r * 30); for (let i = 0; i < r; i++) { bcast({ m: 'tms', c: tm.seq[i], i }); await sleep(gap); chk(); }
+            const tl = 3 + r * 1.2; tm.phase = 'input'; bcast({ m: 'tmi', r, tl }); await waitUntil(tl * 1000, () => tm.active.every(u => tm.done[u] || tm.out[u])); tm.phase = 'wait';
+            const failed = tm.active.filter(u => !tm.done[u]); failed.forEach(u => { if (!tm.out[u]) { tm.out[u] = true; send(u, 'M_S', { m: 'tmo', tid: st.cur.tid, ok: false, streak: r - 1 }); } tm.streak[u] = r - 1; });
+            const next = tm.active.filter(u => tm.done[u]); next.forEach(u => tm.streak[u] = r); setTick(x => x + 1);
+            if (next.length === 0) result = { surv: [], why: 'Everyone tangled at ' + (r - 1) + ' threads. Marty hates ties. Everyone is strangled.' };
+            else if (next.length === 1) result = { surv: [next[0]], why: nm(next[0]) + ' remembered ' + r + ' threads and lives.' };
+            else if (r === 10) result = { surv: [], why: 'Nobody could be separated. Marty hates ties. Everyone is strangled.' };
+            else tm.active = next;
+            await sleep(500);
+        }
+        return { ...result, kind: 'choke' };
+    };
+    const lunGame = async (diers) => {
+        const st = S.current, ids = diers.map(d => d.u); st.diers = ids; st.ln = {};
+        show('lun', MTY_T.lun, { diers }, (u) => ({ you: isDier(u) })); speak('Lowest unique number! Pick a number from one to thirty.'); await waitUntil(MTY_T.lun * 1000, () => ids.every(u => st.ln[u]));
+        const by = {}; ids.forEach(u => { const n = st.ln[u]; if (n) (by[n] = by[n] || []).push({ u, name: nm(u), avatar: pav(u) }); });
+        const rows = Object.keys(by).map(Number).sort((a, b) => a - b).map(n => ({ n, ps: by[n] })), winRow = rows.find(r => r.ps.length === 1), win = winRow ? winRow.n : null;
+        const why = win ? winRow.ps[0].name + ' had the lowest unique number: ' + win + '.' : 'No unique number. Marty is furious. Every head explodes.', upto = win ? rows.indexOf(winRow) : rows.length - 1, secs = 1.5 + (upto + 1) * .85 + 3.2;
+        show('lunr', secs, { rows, win, why }); speak(why); await waitUntil(secs * 1000);
+        return { surv: win ? [winRow.ps[0].u] : [], why, kind: 'boom' };
+    };
+    const hideGame = async (r, winners, qn) => {
+        const st = S.current, voters = winners.map(w => w.u); setPhase('DEATH'); bump(r.u, 'd'); st.hide = { v: r.u, voters: new Set(voters), pick: null, votes: {} };
+        await card('HIDE FROM MARTY', r.name + ' hides. ' + (voters.length > 1 ? 'The survivors tell' : 'The survivor tells') + ' Marty where to look.', 'chomp', 4, r.name + ' must hide from Marty.');
+        show('hide', MTY_T.hide, { victim: { u: r.u, name: r.name, avatar: r.avatar } }, (u) => ({ role: u === r.u ? 'hider' : st.hide.voters.has(u) ? 'voter' : 'watch' })); speak('Hide, ' + r.name + '!');
+        await waitUntil(MTY_T.hide * 1000, () => st.hide.pick != null && voters.every(u => (st.hide.votes[u] || []).length >= 2));
+        const hd = st.hide, hs = hd.pick != null ? hd.pick : mtyRand(6), counts = [0, 0, 0, 0, 0, 0]; Object.values(hd.votes).forEach(a => a.forEach(i => counts[i]++));
+        const searched = [0, 1, 2, 3, 4, 5].map(i => ({ i, k: counts[i] + Math.random() * .5 })).sort((a, b) => b.k - a.k).slice(0, 2).map(x => x.i), found = searched.includes(hs), steps = found ? searched.indexOf(hs) + 1 : 2, secs = 1.8 + steps * 3 + 4.5;
+        st.lastDeath = { t: 'hide', v: r.u, out: found ? 'found' : 'safe' }; show('hidr', secs, { victim: { u: r.u, name: r.name, avatar: r.avatar }, searched, hs, found, counts, steps }); speak(found ? 'Marty found ' + r.name : r.name + ' hid well!'); await waitUntil(secs * 1000);
+        if (found) kill([r.u], 'Found in question ' + qn); else { bump(r.u, 'sv'); addSc(r.u, 300); }
+    };
     const multiDeath = async (losers, qn) => {
         const st = S.current, diers = losers.map(r => ({ u: r.u, name: r.name, avatar: r.avatar })); setPhase('DEATH'); diers.forEach(d => bump(d.u, 'd'));
         await card('DEATH GAME', diers.map(d => d.name).join(', ') + (diers.length > 1 ? ' are' : ' is') + ' in for it', 'chomp', 3.5, 'Death game! ' + diers.length + ' players face Marty.');
-        let g = Math.random() < .5 ? 'melt' : 'dash'; if (g === st.lastG && Math.random() < .7) g = g === 'melt' ? 'dash' : 'melt'; st.lastG = g;
-        const out = g === 'melt' ? await meltGame(diers) : await dashGame(diers); st.lastDeath = { t: g, why: out.why, diers: diers.map(d => d.u), surv: out.surv };
+        const pool = ['melt', 'dash', 'lun', 'thr'].filter(x => x !== st.lastG), g = pool[mtyRand(pool.length)]; st.lastG = g;
+        const out = g === 'melt' ? await meltGame(diers) : g === 'dash' ? await dashGame(diers) : g === 'lun' ? await lunGame(diers) : await thrGame(diers); st.lastDeath = { t: g, why: out.why, diers: diers.map(d => d.u), surv: out.surv };
         const list = [...diers.filter(d => !out.surv.includes(d.u)).map(d => ({ ...d, live: false })), ...diers.filter(d => out.surv.includes(d.u)).map(d => ({ ...d, live: true }))];
-        const secs = 1.3 + list.length * 2 + 2.6; show('fate', secs, { list, why: out.why, title: 'MARTY JUDGES' }); speak(out.why); await waitUntil(secs * 1000);
-        out.surv.forEach(u => { bump(u, 'sv'); addSc(u, 300); }); kill(list.filter(x => !x.live).map(x => x.u), 'Eaten in question ' + qn);
+        const secs = 1.3 + list.length * 2.3 + 2.8; show('fate', secs, { list, why: out.why, title: 'MARTY JUDGES', kind: out.kind || 'chomp' }); speak(out.why); await waitUntil(secs * 1000);
+        out.surv.forEach(u => { bump(u, 'sv'); addSc(u, 300); }); kill(list.filter(x => !x.live).map(x => x.u), ({ boom: 'Exploded', choke: 'Choked' }[out.kind] || 'Eaten') + ' in question ' + qn);
     };
     const nextQ = () => { const st = S.current; st.usedQ = st.usedQ || new Set(); const adult = !st.fam && Math.random() < .11; let pool = (adult ? MTY_ADULT : MTY_FAM).filter(q => !st.usedQ.has(q[0])); if (!pool.length) pool = adult ? MTY_ADULT : MTY_FAM; const q = pool[mtyRand(pool.length)]; st.usedQ.add(q[0]); return { q, adult }; };
     const askRound = async (qn) => {
@@ -6502,7 +6688,7 @@ const MartyHost = ({ goBack, onGames }) => {
         show('rv', MTY_T.rv, { q: q[0], ch, ans, res, counts }, (u) => { const r = res.find(x => x.u === u); return r ? { mine: r.c, ok: r.ok } : { mine: -2 }; }); speak('The answer is ' + ch[ans]); await waitUntil(MTY_T.rv * 1000);
         const losers = res.filter(r => !r.ok);
         if (!losers.length) await card('NOBODY DIES?', 'Everyone was right. Marty is bored and hungry.', 'sad', 4, 'Everyone was right. Marty is very hungry.', 'down');
-        else if (losers.length === 1) await wheelDeath(losers[0], qn); else await multiDeath(losers, qn);
+        else if (losers.length === 1) { const winners = res.filter(r => r.ok); if (winners.length && Math.random() < .5) await hideGame(losers[0], winners, qn); else await wheelDeath(losers[0], qn); } else await multiDeath(losers, qn);
         st.hist.push({ n: qn, adult, q: q[0], ans: ch[ans], res: res.map(r => ({ u: r.u, ok: r.ok })), death: st.lastDeath });
     };
     const finish = async (winnerU, how) => {
@@ -6547,7 +6733,7 @@ const MartyHost = ({ goBack, onGames }) => {
     };
     /* ---- render ---- */
     const st = S.current, glass = { background: 'rgba(255,255,255,.06)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,.12)', borderRadius: 24 };
-    const live = (() => { const c = st.cur; if (!c) return {}; if (c.m === 'q') return { n: Object.keys(st.ans || {}).length, tot: st.alive.size }; if (c.m === 'fq') return { n: Object.keys(st.fans || {}).length, tot: (st.racers || []).length }; if (c.m === 'melt') return { ms: (st.diers || []).map(u => ({ u, name: nm(u), avatar: pav(u), sc: (st.ms || {})[u] || 0 })) }; if (c.m === 'dash') return { dp: st.dp || {} }; return {}; })();
+    const live = (() => { const c = st.cur; if (!c) return {}; if (c.m === 'q') return { n: Object.keys(st.ans || {}).length, tot: st.alive.size }; if (c.m === 'fq') return { n: Object.keys(st.fans || {}).length, tot: (st.racers || []).length }; if (c.m === 'melt') return { ms: (st.diers || []).map(u => ({ u, name: nm(u), avatar: pav(u), sc: (st.ms || {})[u] || 0 })) }; if (c.m === 'dash') return { dp: st.dp || {} }; if (c.m === 'hide' && st.hide) return { n: (st.hide.pick != null ? 1 : 0) + Object.values(st.hide.votes).filter(a => a.length).length, tot: 1 + st.hide.voters.size }; if (c.m === 'lun') return { n: Object.keys(st.ln || {}).length, tot: (st.diers || []).length }; if (c.m === 'thr' && st.tm) return { tm: { r: st.tm.r, out: st.tm.out, streak: st.tm.streak, done: st.tm.done } }; return {}; })();
     let body;
     if (phase === 'LOBBY') body = h('div', { className: 'scale-in', style: { width: '100%' } },
         h('h2', { 'data-ph': 'hide', style: { fontSize: 'clamp(26px,4vw,48px)', fontWeight: 900, color: '#22d3ee', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 } }, 'Join at ', h('span', { style: { color: '#f472b6' } }, 'herjiberb.github.io/Blersjda-Kit')),
