@@ -3767,7 +3767,7 @@ const StrokesHost = ({ goBack, onGames }) => {
         return () => clearInterval(fi);
     }, [phase, round]);
     /* net */
-    useSpiderSender(['VOTING', 'REVEAL', 'ROUND_END', 'GAME_END'].includes(phase), () => Object.values(conns.current));
+    useSpiderSender(['VOTING', 'REVEAL', 'ROUND_END', 'GAME_END'].includes(phase), () => Object.values(conns.current)); useEffect(() => { window.__blEnded = phase === 'GAME_END'; if (window.__blEnded) { try { navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: 'bl-host' }).then(l => l.forEach(n => n.close()))).catch(() => { }); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) { } } catch (e) { } } }, [phase]);
     const send = (uid, type, payload) => { const c = conns.current[uid]; if (c && c.open) c.send({ type, ...payload }); };
     const resend = (uid, aud) => {
         const c = S.current.cur; if (!c) { send(uid, 'STATE_WAITING', { msg: 'Hang tight!' }); return; }
@@ -3807,7 +3807,7 @@ const StrokesHost = ({ goBack, onGames }) => {
     };
     const hcRef = useRef(); hcRef.current = handleClientMessage;
     useEffect(() => {
-        const code = generateCode(); setRoomCode(code); window.__blRoom = code; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
+        const code = generateCode(); setRoomCode(code); window.__blRoom = code; window.__blEnded = false; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
         const mq = mqtt.connect(MQTT_URL + '/' + code, MQTT_OPTS); mqttRef.current = mq; const mock = {};
         mq.on('connect', () => { mq.subscribe(`blersjda/${code}/host`, () => { }); });
         mq.on('message', (topic, message) => {
@@ -4222,7 +4222,7 @@ const CapHost = ({ goBack, onGames }) => {
     }, [players, audience, gameState, round, clashes, currentClashIndex, settings]);
     useEffect(() => {
         const code = generateCode();
-        setRoomCode(code); window.__blRoom = code; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
+        setRoomCode(code); window.__blRoom = code; window.__blEnded = false; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
         const mqttClient = mqtt.connect(MQTT_URL + '/' + code, MQTT_OPTS);
         const mockConnections = {};
         mqttClient.on('connect', () => {
@@ -4270,7 +4270,7 @@ const CapHost = ({ goBack, onGames }) => {
         window.addEventListener('blersjda-host-cmd', handleHostCmd);
         return () => window.removeEventListener('blersjda-host-cmd', handleHostCmd);
     }, []);
-    useSpiderSender(['VOTING', 'REVEAL', 'ROUND_END', 'GAME_END'].includes(gameState), () => Object.values(connectionsRef.current));
+    useSpiderSender(['VOTING', 'REVEAL', 'ROUND_END', 'GAME_END'].includes(gameState), () => Object.values(connectionsRef.current)); useEffect(() => { window.__blEnded = gameState === 'GAME_END'; if (window.__blEnded) { try { navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: 'bl-host' }).then(l => l.forEach(n => n.close()))).catch(() => { }); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) { } } catch (e) { } } }, [gameState]);
     useBattleSender(() => Object.values(connectionsRef.current));
     const broadcast = (type, payload) => {
         Object.values(connectionsRef.current).forEach(conn => {
@@ -5517,7 +5517,7 @@ const BurnHost = ({ goBack, onGames }) => {
         else if (a.volume > 0) { fi = setInterval(() => { const v = Math.max(0, a.volume - .1); try { a.volume = v; } catch (e) { } if (v <= 0) { clearInterval(fi); a.pause(); } }, 100); }
         return () => clearInterval(fi);
     }, [phase, round]);
-    useSpiderSender(['VOTING', 'RESULTS', 'ROUND_END', 'GAME_END'].includes(phase), () => Object.values(conns.current));
+    useSpiderSender(['VOTING', 'RESULTS', 'ROUND_END', 'GAME_END'].includes(phase), () => Object.values(conns.current)); useEffect(() => { window.__blEnded = phase === 'GAME_END'; if (window.__blEnded) { try { navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: 'bl-host' }).then(l => l.forEach(n => n.close()))).catch(() => { }); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) { } } catch (e) { } } }, [phase]);
     useBattleSender(() => Object.values(conns.current));
     const send = (uid, type, payload) => { const c = conns.current[uid]; if (c && c.open) c.send({ type, ...payload }); };
     const sendAll = (type, fn) => { const st = S.current; st.players.forEach(p => send(p.userId, type, fn(p.userId, false))); st.audience.forEach(a => send(a.userId, type, fn(a.userId, true))); };
@@ -5568,7 +5568,7 @@ if (window.__blBotGame) { try { conn.send({ type: 'KICKED', msg: 'This is a bot-
     };
     const hcRef = useRef(); hcRef.current = handleClientMessage;
     useEffect(() => {
-        const code = generateCode(); setRoomCode(code); window.__blRoom = code; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
+        const code = generateCode(); setRoomCode(code); window.__blRoom = code; window.__blEnded = false; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
         const mq = mqtt.connect(MQTT_URL + '/' + code, MQTT_OPTS); mqttRef.current = mq; const mock = {};
         mq.on('connect', () => { mq.subscribe(`blersjda/${code}/host`, () => { }); });
         mq.on('message', (topic, message) => { try { const data = NET.dec(message); if (data && data.userId) { const u = data.userId; if (!mock[u]) mock[u] = { open: true, metadata: { userId: u }, send: (p) => publishQ(mq, `blersjda/${code}/client/${u}`, p) }; hcRef.current(data, mock[u]); } } catch (e) { console.error('host msg', e); } });
@@ -6000,6 +6000,7 @@ const MTY_FINAL = [
 @keyframes mtySquish{0%{transform:scale(1)}25%{transform:scale(1.3,.65)}60%{transform:scale(.5,.2) translateY(20px);opacity:.9}100%{transform:scale(0,0);opacity:0}}
 @keyframes mtySplat{0%{transform:scale(0);opacity:0}35%{opacity:1}100%{transform:scale(1);opacity:.92}}
 @keyframes mtyPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes mtyHeadChomp{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-6deg)}}
 @keyframes mtySneeze{0%,100%{transform:scale(1)}15%{transform:scale(1.1,.92) rotate(-3deg)}30%{transform:scale(.9,1.08) translateY(-8px)}45%{transform:scale(1.14,.9) rotate(3deg)}}
 @keyframes mtyDrop{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 @keyframes mtyRise{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -6011,7 +6012,7 @@ const MTY_FINAL = [
 `; document.head.appendChild(st); })();
 
 const MTY_ACOL = ['#e11d48', '#2563eb', '#d97706', '#16a34a'];
-const MTY_W = { intro: 2400, spin: 6600, total: 15 };
+const MTY_W = { intro: 2400, spin: 6600, total: 12 };
 const mtyRand = (n) => Math.floor(Math.random() * n);
 const mtyTone = (f, d = .08, type = 'square', vol = .05, delay = 0) => { try { const A = window.__mtyAC || (window.__mtyAC = new (window.AudioContext || window.webkitAudioContext)()); if (A.state === 'suspended') A.resume(); const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + d + .02); } catch (e) { } };
 const mtyChompSfx = () => { mtyTone(110, .18, 'sawtooth', .09); mtyTone(80, .2, 'sawtooth', .09, .2); mtyTone(60, .3, 'square', .07, .42); };
@@ -6042,11 +6043,11 @@ const MartyDoll = ({ mood = 'idle', arms = 'down', bleed = false, hives = false,
         : [h('g', { key: 'a' }, h('circle', { cx: 80, cy: 64, r: 12, fill: dk, stroke: '#1f1209', strokeWidth: 2 }), h('path', { d: 'M74 58l12 12M86 58l-12 12', stroke: '#f5e6c8', strokeWidth: 1.8 }), [[-3, -3], [3, -3], [-3, 3], [3, 3]].map((p, i) => h('circle', { key: i, cx: 80 + p[0], cy: 64 + p[1], r: 1.4, fill: '#f5e6c8' }))),
         h('path', { key: 'b', d: 'M114 53l22 22M136 53l-22 22', stroke: dk, strokeWidth: 7, strokeLinecap: 'round' })];
     let mouth;
-    if (mood === 'chomp') mouth = h('g', { className: 'mty-chompg', style: { transformOrigin: '100px 94px', animation: 'mtyChomp .55s ease-in-out infinite' } }, h('path', { d: 'M62 94Q100 102 138 94Q134 146 100 148Q66 146 62 94Z', fill: '#7f1d1d', stroke: dk, strokeWidth: 3 }), h('ellipse', { cx: 100, cy: 132, rx: 22, ry: 10, fill: '#f43f5e' }), [0, 1, 2, 3, 4].map(i => h('path', { key: 't' + i, d: 'M' + (70 + i * 15) + ' 97l7 15l7-15z', fill: '#fff', stroke: '#e5e7eb', strokeWidth: .8 })), [0, 1, 2, 3].map(i => h('path', { key: 'u' + i, d: 'M' + (78 + i * 15) + ' 146l7-14l7 14z', fill: '#fff' })));
+    if (mood === 'chomp') mouth = h('g', { style: { transformOrigin: '100px 96px', animation: 'mtyChomp .55s ease-in-out infinite' } }, h('path', { d: 'M68 94Q100 99 132 94Q130 120 100 122Q70 120 68 94Z', fill: '#7f1d1d', stroke: dk, strokeWidth: 3, strokeLinejoin: 'round' }), h('ellipse', { cx: 100, cy: 114, rx: 13, ry: 6, fill: '#f43f5e' }), [0, 1, 2, 3].map(i => h('path', { key: 't' + i, d: 'M' + (78 + i * 13) + ' 96l5.5 10l5.5-10z', fill: '#fff', stroke: '#e5e7eb', strokeWidth: .6 })), [0, 1, 2].map(i => h('path', { key: 'u' + i, d: 'M' + (85 + i * 13) + ' 121l5-8l5 8z', fill: '#fff' })));
     else if (sq) mouth = h('ellipse', { cx: 100, cy: 108, rx: 11, ry: 14, fill: '#7f1d1d', stroke: dk, strokeWidth: 3 });
     else if (mood === 'sad') mouth = h('path', { d: 'M78 112Q100 92 122 112', stroke: dk, strokeWidth: 4, fill: 'none', strokeLinecap: 'round' });
     else mouth = h('g', null, h('path', { d: 'M76 98Q100 118 124 98', stroke: dk, strokeWidth: 4, fill: 'none', strokeLinecap: 'round' }), ticks);
-    const headAnim = sq ? { animation: 'mtySneeze 1.1s ease-in-out infinite', transformOrigin: '100px 100px' } : {};
+    const headAnim = sq ? { animation: 'mtySneeze 1.1s ease-in-out infinite', transformOrigin: '100px 100px' } : mood === 'chomp' ? { animation: 'mtyHeadChomp .55s ease-in-out infinite', transformOrigin: '100px 125px' } : {};
     return h('svg', { viewBox: '0 0 200 236', width: size, height: size * 1.18, className: bob ? 'mty-bob' : '', style: { overflow: 'visible', flex: 'none', ...style } },
         h('rect', { x: 70, y: 190, width: 24, height: 36, rx: 10, fill: bd, stroke: dk, strokeWidth: 2.5 }), h('rect', { x: 106, y: 190, width: 24, height: 36, rx: 10, fill: bd, stroke: dk, strokeWidth: 2.5 }),
         h('rect', { x: 64, y: 218, width: 36, height: 14, rx: 7, fill: '#1f1209' }), h('rect', { x: 100, y: 218, width: 36, height: 14, rx: 7, fill: '#1f1209' }),
@@ -6248,18 +6249,20 @@ const mtyDashStep = (P, dt, obs, hold) => {
     if (wasOn && !P.on && P.vy <= 0) P.coy = .09; else if (P.on) P.coy = 0; else P.coy = Math.max(0, P.coy - dt);
     if (P.on) { P.rot = Math.round(P.rot / (Math.PI / 2)) * (Math.PI / 2); } else P.rot += 6.2 * dt;
 };
+/* Host re-simulates a run from the player's compact input log (hold on/off step toggles). Clients never report a time or result. */
+const mtySimRun = (obs, log, cap) => { const P = { x: 0, y: 0, vy: 0, on: true, coy: 0, buf: 0, rot: 0, t: 0, dead: false, i0: 0 }, S = 1 / 120, max = Math.ceil(cap * 120) + 2; let li = 0, hold = false; for (let n = 0; n < max; n++) { while (li < log.length && log[li] <= n) { hold = !hold; li++; } mtyDashStep(P, S, obs, hold); if (P.dead || P.t >= cap) break; } return Math.min(cap, P.t); };
 const MtyDashRun = ({ s, send }) => {
     const h = React.createElement, cv = useRef(), hud = useRef(), big = useRef();
     useEffect(() => {
         const c = cv.current, ctx = c.getContext('2d'), D = MTYD, cap = s.cap, startAt = s.dl + 300 - (cap + 3) * 1000, obs = mtyLevel(s.seed, cap * D.v + 70), STEP = 1 / 120;
         const P = { x: 0, y: 0, vy: 0, on: true, coy: 0, buf: 0, rot: 0, t: 0, dead: false, i0: 0 };
-        let raf = 0, live = true, hold = false, W = 0, H = 0, u = 1, gy = 0, bg = null, acc = 0, last = performance.now(), parts = [], sent = false, lastDp = 0, lastTxt = '', doneT = 0;
+        let raf = 0, live = true, hold = false, W = 0, H = 0, u = 1, gy = 0, bg = null, acc = 0, last = performance.now(), parts = [], sent = false, lastDp = 0, lastTxt = '', doneT = 0, pend = false, log = [], lastH = false, stp = 0;
         const size = () => { const dpr = Math.min(2, window.devicePixelRatio || 1); W = window.innerWidth; H = window.innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); u = Math.min(W / D.W, H / D.minH); gy = Math.round(H * .66); bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1a0b3b'); bg.addColorStop(.7, '#5b1a6e'); bg.addColorStop(1, '#9f1239'); };
         size(); window.addEventListener('resize', size);
-        const down = (e) => { hold = true; P.buf = .12; try { e.preventDefault(); } catch (er) { } }, up = () => { hold = false; };
-        const kd = (e) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w') { hold = true; P.buf = .12; e.preventDefault(); } }, ku = (e) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w') hold = false; };
+        const down = (e) => { hold = true; pend = true; try { e.preventDefault(); } catch (er) { } }, up = () => { hold = false; };
+        const kd = (e) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w') { hold = true; pend = true; e.preventDefault(); } }, ku = (e) => { if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === 'w') hold = false; };
         c.addEventListener('pointerdown', down); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
-        const report = (ok) => { if (sent) return; sent = true; send({ k: 'dd', tid: s.tid, t: +Math.min(cap, P.t).toFixed(2), ok }); };
+        const report = (ok) => { if (sent) return; sent = true; send({ k: 'dd', tid: s.tid, l: log }); };
         const burst = () => { for (let i = 0; i < 14; i++) parts.push({ x: P.x, y: P.y + .4, vx: (Math.random() - .3) * 7, vy: Math.random() * 9 + 2, c: i % 3 ? '#e0b97d' : '#dc2626', a: 1 }); };
         const text = (t) => { if (t !== lastTxt && big.current) { big.current.textContent = t; lastTxt = t; } };
         const draw = () => {
@@ -6278,9 +6281,9 @@ const MtyDashRun = ({ s, send }) => {
         const frame = (now) => {
             if (!live) return; raf = requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; const rn = Date.now() >= startAt;
             if (!rn) text(String(Math.max(1, Math.ceil((startAt - Date.now()) / 1000)))); else if (!P.dead && !doneT) { if (lastTxt !== '') text(''); }
-            if (rn && !P.dead && !doneT) { acc += dt; while (acc >= STEP) { mtyDashStep(P, STEP, obs, hold); acc -= STEP; if (P.dead || P.t >= cap) break; } if (P.dead) { burst(); mtyChompSfx(); text('SPLAT'); doneT = Date.now(); report(false); } else if (P.t >= cap) { doneT = Date.now(); P.t = cap; text('SURVIVED'); mtyHugSfx(); report(true); } if (hud.current) { const l = Math.max(0, Math.ceil(cap - P.t)); if (hud.current.textContent !== String(l)) hud.current.textContent = l; } }
+            if (rn && !P.dead && !doneT) { acc += dt; while (acc >= STEP) { { const hv = hold || pend; pend = false; if (hv !== lastH) { log.push(stp); lastH = hv; } stp++; mtyDashStep(P, STEP, obs, hv); } acc -= STEP; if (P.dead || P.t >= cap) break; } if (P.dead) { burst(); mtyChompSfx(); text('SPLAT'); doneT = Date.now(); report(false); } else if (P.t >= cap) { doneT = Date.now(); P.t = cap; text('SURVIVED'); mtyHugSfx(); report(true); } if (hud.current) { const l = Math.max(0, Math.ceil(cap - P.t)); if (hud.current.textContent !== String(l)) hud.current.textContent = l; } }
             if (parts.length) { for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 30 * dt; p.a -= dt * 1.2; } parts = parts.filter(p => p.a > 0); }
-            if (Date.now() - lastDp > 650) { lastDp = Date.now(); if (rn) send({ k: 'dp', tid: s.tid, x: +P.x.toFixed(1), dead: !!P.dead }); }
+            if (Date.now() - lastDp > 1200) { lastDp = Date.now(); if (rn) send({ k: 'dp', tid: s.tid, x: +P.x.toFixed(1), dead: !!P.dead }); }
             draw();
         };
         raf = requestAnimationFrame(frame);
@@ -6527,7 +6530,7 @@ const MtyThr = ({ s, send, host, live }) => {
         host && h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' } }, (s.diers || []).map(d => { const o = tm.out && tm.out[d.u]; return h('div', { key: d.u, style: { display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 14, background: o ? 'rgba(127,29,29,.5)' : 'rgba(21,128,61,.35)', border: '2px solid ' + (o ? '#ef4444' : '#4ade80'), fontWeight: 900, fontSize: 18, opacity: o ? .8 : 1 } }, h(MonsterAvatar, { attributes: d.avatar, size: 40 }), d.name, h('span', { style: { color: o ? '#fca5a5' : '#86efac', fontSize: 13 } }, o ? 'OUT (' + ((tm.streak || {})[d.u] || 0) + ')' : tm.done && tm.done[d.u] ? 'READY' : '')); })));
 };
 /* ================= MARTY: host ================= */
-const MTY_T = { hide: 15, lun: 15, q: 20, rv: 7, wheel: MTY_W.total, melt: 30, dashPre: 4, dashCap: 32, fq: 12, fr: 7 };
+const MTY_T = { hide: 15, lun: 15, q: 20, rv: 4, wheel: MTY_W.total, melt: 30, dashPre: 4, dashCap: 32, fq: 12, fr: 4.5 };
 const MartyHost = ({ goBack, onGames }) => {
     const h = React.createElement;
     const [roomCode, setRoomCode] = useState(''), [players, setPlayers] = useState([]), [audience, setAudience] = useState([]), [tts, setTts] = useState(true), [fam, setFam] = useState(false);
@@ -6545,7 +6548,7 @@ const MartyHost = ({ goBack, onGames }) => {
         else if (a.volume > 0) { fi = setInterval(() => { const v = Math.max(0, a.volume - .1); try { a.volume = v; } catch (e) { } if (v <= 0) { clearInterval(fi); a.pause(); } }, 100); }
         return () => clearInterval(fi);
     }, [phase]);
-    useSpiderSender(false, () => Object.values(conns.current));
+    useSpiderSender(false, () => Object.values(conns.current)); useEffect(() => { window.__blEnded = phase === 'END'; if (window.__blEnded) { try { navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: 'bl-host' }).then(l => l.forEach(n => n.close()))).catch(() => { }); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) { } } catch (e) { } } }, [phase]);
     const send = (uid, type, payload) => { const c = conns.current[uid]; if (c && c.open) c.send({ type, ...payload }); };
     const nm = (u) => { const p = S.current.players.find(x => x.userId === u); return p ? p.name : '?'; };
     const pav = (u) => { const p = S.current.players.find(x => x.userId === u); return p ? p.avatar : null; };
@@ -6566,8 +6569,8 @@ const MartyHost = ({ goBack, onGames }) => {
         else if (data.k === 'hp' && c.m === 'hide' && now <= c.dl + 1000 && st.hide) { const hd = st.hide; const a = [...new Set((Array.isArray(data.s) ? data.s : []).map(x => x | 0).filter(x => x >= 0 && x < 6))]; if (u === hd.v) { if (a.length) hd.pick = a[0]; } else if (hd.voters.has(u)) hd.votes[u] = a.slice(0, 2); }
         else if (data.k === 'ln' && c.m === 'lun' && isDier(u) && now <= c.dl + 1000) { const n = data.n | 0; if (n >= 1 && n <= 30) st.ln[u] = n; }
         else if (data.k === 'tm' && c.m === 'thr' && isDier(u)) tmTap(u, data.c | 0);
-        else if (data.k === 'dp' && c.m === 'dash' && isDier(u)) st.dp[u] = { x: +data.x || 0, dead: !!data.dead };
-        else if (data.k === 'dd' && c.m === 'dash' && isDier(u) && !st.dd[u]) st.dd[u] = { t: Math.max(0, Math.min(+data.t || 0, MTY_T.dashCap)), ok: !!data.ok };
+        else if (data.k === 'dp' && c.m === 'dash' && isDier(u) && !st.dd[u]) st.dp[u] = { x: Math.max(0, Math.min(+data.x || 0, MTYD.v * MTY_T.dashCap)), dead: !!data.dead };
+        else if (data.k === 'dd' && c.m === 'dash' && isDier(u) && !st.dd[u] && st.dashObs) { let lg = Array.isArray(data.l) ? data.l.slice(0, 1500).map(x => x | 0) : []; for (let i = 0; i < lg.length; i++) if (lg[i] < 0 || (i && lg[i] <= lg[i - 1])) { lg = []; break; } st.dd[u] = { t: mtySimRun(st.dashObs, lg, MTY_T.dashCap) }; }
         setTick(x => x + 1);
     };
     const handleClientMessage = (data, conn) => {
@@ -6592,7 +6595,7 @@ const MartyHost = ({ goBack, onGames }) => {
     };
     const hcRef = useRef(); hcRef.current = handleClientMessage;
     useEffect(() => {
-        const code = generateCode(); setRoomCode(code); window.__blRoom = code; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
+        const code = generateCode(); setRoomCode(code); window.__blRoom = code; window.__blEnded = false; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
         const mq = mqtt.connect(MQTT_URL + '/' + code, MQTT_OPTS); mqttRef.current = mq; const mock = {};
         mq.on('connect', () => { mq.subscribe(`blersjda/${code}/host`, () => { }); });
         mq.on('message', (topic, message) => { try { const data = NET.dec(message); if (data && data.userId) { const u = data.userId; if (!mock[u]) mock[u] = { open: true, metadata: { userId: u }, send: (p) => publishQ(mq, `blersjda/${code}/client/${u}`, p) }; hcRef.current(data, mock[u]); } } catch (e) { console.error('host msg', e); } });
@@ -6624,9 +6627,9 @@ const MartyHost = ({ goBack, onGames }) => {
     };
     const dashGame = async (diers) => {
         const st = S.current, total = MTY_T.dashPre + MTY_T.dashCap + 3; st.diers = diers.map(d => d.u); st.dp = {}; st.dd = {};
-        show('dash', total, { diers, seed: Math.floor(Math.random() * 2147483647), pre: MTY_T.dashPre, cap: MTY_T.dashCap }, (u) => ({ you: isDier(u) })); speak('Stitch Run! Last one alive lives!');
+        const seed = Math.floor(Math.random() * 2147483647); st.dashObs = mtyLevel(seed, MTY_T.dashCap * MTYD.v + 70); show('dash', total, { diers, seed, pre: MTY_T.dashPre, cap: MTY_T.dashCap }, (u) => ({ you: isDier(u) })); speak('Stitch Run! Last one alive lives!');
         await waitUntil(total * 1000 + 800, () => diers.every(d => st.dd[d.u]));
-        const res = diers.map(d => ({ ...d, v: st.dd[d.u] ? st.dd[d.u].t : (st.dp[d.u] && st.dp[d.u].dead ? 0 : 0) })), best = Math.max(...res.map(x => x.v)), tops = res.filter(x => x.v >= best - .04);
+        const res = diers.map(d => ({ ...d, v: st.dd[d.u] ? st.dd[d.u].t : mtySimRun(st.dashObs, [], MTY_T.dashCap) })), best = Math.max(...res.map(x => x.v)), tops = res.filter(x => x.v >= best - .04);
         if (tops.length === 1) return { surv: [tops[0].u], why: tops[0].name + ' lasted longest and lives.' };
         return { surv: [], why: best >= MTY_T.dashCap - .05 ? 'Everyone survived the run. Marty hates that. Everyone is chomped.' : 'Dead heat. Marty hates ties. Everyone is chomped.' };
     };
@@ -6645,7 +6648,7 @@ const MartyHost = ({ goBack, onGames }) => {
             else if (next.length === 1) result = { surv: [next[0]], why: nm(next[0]) + ' remembered ' + r + ' threads and lives.' };
             else if (r === 10) result = { surv: [], why: 'Nobody could be separated. Marty hates ties. Everyone is strangled.' };
             else tm.active = next;
-            await sleep(500);
+            await sleep(300);
         }
         return { ...result, kind: 'choke' };
     };
@@ -6654,27 +6657,27 @@ const MartyHost = ({ goBack, onGames }) => {
         show('lun', MTY_T.lun, { diers }, (u) => ({ you: isDier(u) })); speak('Lowest unique number! Pick a number from one to thirty.'); await waitUntil(MTY_T.lun * 1000, () => ids.every(u => st.ln[u]));
         const by = {}; ids.forEach(u => { const n = st.ln[u]; if (n) (by[n] = by[n] || []).push({ u, name: nm(u), avatar: pav(u) }); });
         const rows = Object.keys(by).map(Number).sort((a, b) => a - b).map(n => ({ n, ps: by[n] })), winRow = rows.find(r => r.ps.length === 1), win = winRow ? winRow.n : null;
-        const why = win ? winRow.ps[0].name + ' had the lowest unique number: ' + win + '.' : 'No unique number. Marty is furious. Every head explodes.', upto = win ? rows.indexOf(winRow) : rows.length - 1, secs = 1.5 + (upto + 1) * .85 + 3.2;
+        const why = win ? winRow.ps[0].name + ' had the lowest unique number: ' + win + '.' : 'No unique number. Marty is furious. Every head explodes.', upto = win ? rows.indexOf(winRow) : rows.length - 1, secs = 1.5 + (upto + 1) * .85 + 2;
         show('lunr', secs, { rows, win, why }); speak(why); await waitUntil(secs * 1000);
         return { surv: win ? [winRow.ps[0].u] : [], why, kind: 'boom' };
     };
     const hideGame = async (r, winners, qn) => {
         const st = S.current, voters = winners.map(w => w.u); setPhase('DEATH'); bump(r.u, 'd'); st.hide = { v: r.u, voters: new Set(voters), pick: null, votes: {} };
-        await card('HIDE FROM MARTY', r.name + ' hides. ' + (voters.length > 1 ? 'The survivors tell' : 'The survivor tells') + ' Marty where to look.', 'chomp', 4, r.name + ' must hide from Marty.');
+        await card('HIDE FROM MARTY', r.name + ' hides. ' + (voters.length > 1 ? 'The survivors tell' : 'The survivor tells') + ' Marty where to look.', 'chomp', 2.5, r.name + ' must hide from Marty.');
         show('hide', MTY_T.hide, { victim: { u: r.u, name: r.name, avatar: r.avatar } }, (u) => ({ role: u === r.u ? 'hider' : st.hide.voters.has(u) ? 'voter' : 'watch' })); speak('Hide, ' + r.name + '!');
         await waitUntil(MTY_T.hide * 1000, () => st.hide.pick != null && voters.every(u => (st.hide.votes[u] || []).length >= 2));
         const hd = st.hide, hs = hd.pick != null ? hd.pick : mtyRand(6), counts = [0, 0, 0, 0, 0, 0]; Object.values(hd.votes).forEach(a => a.forEach(i => counts[i]++));
-        const searched = [0, 1, 2, 3, 4, 5].map(i => ({ i, k: counts[i] + Math.random() * .5 })).sort((a, b) => b.k - a.k).slice(0, 2).map(x => x.i), found = searched.includes(hs), steps = found ? searched.indexOf(hs) + 1 : 2, secs = 1.8 + steps * 3 + 4.5;
+        const searched = [0, 1, 2, 3, 4, 5].map(i => ({ i, k: counts[i] + Math.random() * .5 })).sort((a, b) => b.k - a.k).slice(0, 2).map(x => x.i), found = searched.includes(hs), steps = found ? searched.indexOf(hs) + 1 : 2, secs = 1.8 + steps * 3 + 2.5;
         st.lastDeath = { t: 'hide', v: r.u, out: found ? 'found' : 'safe' }; show('hidr', secs, { victim: { u: r.u, name: r.name, avatar: r.avatar }, searched, hs, found, counts, steps }); speak(found ? 'Marty found ' + r.name : r.name + ' hid well!'); await waitUntil(secs * 1000);
         if (found) kill([r.u], 'Found in question ' + qn); else { bump(r.u, 'sv'); addSc(r.u, 300); }
     };
     const multiDeath = async (losers, qn) => {
         const st = S.current, diers = losers.map(r => ({ u: r.u, name: r.name, avatar: r.avatar })); setPhase('DEATH'); diers.forEach(d => bump(d.u, 'd'));
-        await card('DEATH GAME', diers.map(d => d.name).join(', ') + (diers.length > 1 ? ' are' : ' is') + ' in for it', 'chomp', 3.5, 'Death game! ' + diers.length + ' players face Marty.');
+        await card('DEATH GAME', diers.map(d => d.name).join(', ') + (diers.length > 1 ? ' are' : ' is') + ' in for it', 'chomp', 2.5, 'Death game! ' + diers.length + ' players face Marty.');
         const pool = ['melt', 'dash', 'lun', 'thr'].filter(x => x !== st.lastG), g = pool[mtyRand(pool.length)]; st.lastG = g;
         const out = g === 'melt' ? await meltGame(diers) : g === 'dash' ? await dashGame(diers) : g === 'lun' ? await lunGame(diers) : await thrGame(diers); st.lastDeath = { t: g, why: out.why, diers: diers.map(d => d.u), surv: out.surv };
         const list = [...diers.filter(d => !out.surv.includes(d.u)).map(d => ({ ...d, live: false })), ...diers.filter(d => out.surv.includes(d.u)).map(d => ({ ...d, live: true }))];
-        const secs = 1.3 + list.length * 2.3 + 2.8; show('fate', secs, { list, why: out.why, title: 'MARTY JUDGES', kind: out.kind || 'chomp' }); speak(out.why); await waitUntil(secs * 1000);
+        const secs = 1.3 + list.length * 2.3 + 1.6; show('fate', secs, { list, why: out.why, title: 'MARTY JUDGES', kind: out.kind || 'chomp' }); speak(out.why); await waitUntil(secs * 1000);
         out.surv.forEach(u => { bump(u, 'sv'); addSc(u, 300); }); kill(list.filter(x => !x.live).map(x => x.u), ({ boom: 'Exploded', choke: 'Choked' }[out.kind] || 'Eaten') + ' in question ' + qn);
     };
     const nextQ = () => { const st = S.current; st.usedQ = st.usedQ || new Set(); const adult = !st.fam && Math.random() < .11; let pool = (adult ? MTY_ADULT : MTY_FAM).filter(q => !st.usedQ.has(q[0])); if (!pool.length) pool = adult ? MTY_ADULT : MTY_FAM; const q = pool[mtyRand(pool.length)]; st.usedQ.add(q[0]); return { q, adult }; };
@@ -6687,7 +6690,7 @@ const MartyHost = ({ goBack, onGames }) => {
         res.forEach(r => { if (r.c >= 0) counts[r.c]++; if (r.ok) { bump(r.u, 'c'); addSc(r.u, 500); } });
         show('rv', MTY_T.rv, { q: q[0], ch, ans, res, counts }, (u) => { const r = res.find(x => x.u === u); return r ? { mine: r.c, ok: r.ok } : { mine: -2 }; }); speak('The answer is ' + ch[ans]); await waitUntil(MTY_T.rv * 1000);
         const losers = res.filter(r => !r.ok);
-        if (!losers.length) await card('NOBODY DIES?', 'Everyone was right. Marty is bored and hungry.', 'sad', 4, 'Everyone was right. Marty is very hungry.', 'down');
+        if (!losers.length) await card('NOBODY DIES?', 'Everyone was right. Marty is bored and hungry.', 'sad', 2.5, 'Everyone was right. Marty is very hungry.', 'down');
         else if (losers.length === 1) { const winners = res.filter(r => r.ok); if (winners.length && Math.random() < .5) await hideGame(losers[0], winners, qn); else await wheelDeath(losers[0], qn); } else await multiDeath(losers, qn);
         st.hist.push({ n: qn, adult, q: q[0], ans: ch[ans], res: res.map(r => ({ u: r.u, ok: r.ok })), death: st.lastDeath });
     };
@@ -6704,7 +6707,7 @@ const MartyHost = ({ goBack, onGames }) => {
     const finalRace = async () => {
         const st = S.current, GOAL = 9, ids = st.players.map(p => p.userId); setPhase('FINAL'); st.finalRan = true; st.pos = {}; st.fh = []; let winner = null, how = '';
         const maxSc = Math.max(1, ...ids.map(u => st.sc[u] || 0)); ids.forEach(u => st.pos[u] = (st.alive.has(u) ? 2 : 0) + Math.round((st.sc[u] || 0) / maxSc * 2));
-        await card('THE ESCAPE', 'The living start ahead and the rich start ahead. Ghosts can pass a living player to steal their life. First to the door wins.', 'chomp', 8, 'The escape! The living start ahead. Ghosts, pass them to steal their life!');
+        await card('THE ESCAPE', 'The living start ahead and the rich start ahead. Ghosts can pass a living player to steal their life. First to the door wins.', 'chomp', 5, 'The escape! The living start ahead. Ghosts, pass them to steal their life!');
         const pool = bnShuffle(MTY_FINAL), board = (from) => ids.map(u => ({ u, name: nm(u), avatar: pav(u), pos: st.pos[u], from: from ? from[u] : st.pos[u], ghost: !st.alive.has(u) }));
         for (let rn = 1; rn <= 20 && !winner; rn++) {
             const q = pool[rn - 1], ch = bnShuffle(q.slice(1)), ans = ch.indexOf(q[1]); st.fans = {}; st.racers = ids;
@@ -6726,7 +6729,7 @@ const MartyHost = ({ goBack, onGames }) => {
     const startGame = async () => {
         const st = S.current; if (st.players.length < 2 || st.phase !== 'LOBBY') return; st.alive = new Set(st.players.map(p => p.userId)); st.dead = []; st.fate = {}; st.sc = {}; st.stat = {}; st.hist = []; st.usedQ = new Set(); st.finalRan = false; setPhase('PLAY');
         try {
-            await card('MARTY', 'Answer right or Marty gets hungry.', 'happy', 4.5, 'Welcome to Marty! Answer correctly, or Marty gets hungry.');
+            await card('MARTY', 'Answer right or Marty gets hungry.', 'happy', 3, 'Welcome to Marty! Answer correctly, or Marty gets hungry.');
             let qn = 0; while (true) { qn++; await askRound(qn); if (st.alive.size === 0 || qn >= 6 || (st.alive.size === 1 && qn >= 3)) break; }
             if (st.alive.size === 0) await finish(null, ''); else await finalRace();
         } catch (e) { if (String(e && e.message) !== 'closed') console.error(e); }
@@ -6737,22 +6740,21 @@ const MartyHost = ({ goBack, onGames }) => {
     let body;
     if (phase === 'LOBBY') body = h('div', { className: 'scale-in', style: { width: '100%' } },
         h('h2', { 'data-ph': 'hide', style: { fontSize: 'clamp(26px,4vw,48px)', fontWeight: 900, color: '#22d3ee', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 } }, 'Join at ', h('span', { style: { color: '#f472b6' } }, 'herjiberb.github.io/Blersjda-Kit')),
-        h('div', { 'data-ph': 'hide', style: { display: 'inline-block', background: 'rgba(88,28,135,.5)', border: '3px solid #e11d48', borderRadius: 28, padding: '18px 30px', marginBottom: 18, boxShadow: '0 0 40px rgba(225,29,72,.4)' } }, h('div', { style: { color: '#e9d5ff', fontWeight: 800, letterSpacing: '.15em', textTransform: 'uppercase' } }, 'Room Code'), h('div', { style: { fontFamily: 'monospace', fontWeight: 900, fontSize: 'clamp(52px,12vw,110px)', letterSpacing: '.12em', lineHeight: 1, color: '#fff' } }, roomCode || '....')),
+        h('div', { 'data-ph': 'hide', style: { display: 'inline-block', background: 'rgba(88,28,135,.5)', border: '3px solid #e11d48', borderRadius: 28, padding: '18px 30px', marginBottom: 18, boxShadow: '0 0 40px rgba(225,29,72,.4)' } }, h('div', { style: { color: '#e9d5ff', fontWeight: 800, letterSpacing: '.15em', textTransform: 'uppercase' } }, 'Room Code'), h('div', { style: { fontFamily: 'monospace', background: '#fff', color: '#000', padding: '6px 28px', borderRadius: 14, fontSize: 'clamp(48px,9vw,96px)', fontWeight: 900, letterSpacing: '.2em' } }, roomCode || '...')),
         h('div', { style: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' } }, h(SDisc, { g: SGAMES.find(x => x.id === 'marty'), size: 64 }), h('b', { style: { ...sFont, fontSize: 30, letterSpacing: '.08em', color: '#fb7185' } }, 'BLERSJDA MARTY')),
         h('div', { 'data-ph': 'settings', style: { ...glass, padding: 14, marginBottom: 16, display: 'flex', gap: 24, justifyContent: 'center', fontWeight: 800, fontSize: 18, flexWrap: 'wrap', alignItems: 'center' } },
             h('label', { style: { display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: tts, onChange: e => setTts(e.target.checked), style: { width: 22, height: 22, accentColor: '#ec4899' } }), 'Voice Announcer'),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: fam, onChange: e => setFam(e.target.checked), style: { width: 22, height: 22, accentColor: '#22c55e' } }), 'Family Friendly (no adult questions)'),
             h(GameSettingsControl, { cap, setCap, min: 2, count: players.length }), h('span', { style: { color: '#a5f3fc', fontSize: 14 } }, 'Trivia · Death Games · The Escape · Everything runs on phones')),
         h('div', { 'data-ph': 'players', style: { ...glass, padding: 24, minHeight: 200, marginBottom: 16 } }, h('h3', { style: { color: '#fda4af', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: 14, fontSize: 22 } }, `Victims (${players.length}) - Needs 2+` + (cap ? ` (cap ${cap})` : '')),
-            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 20, justifyContent: 'center' } }, players.map(p => h('div', { key: p.userId, className: 'animate-bounce', style: { display: 'flex', flexDirection: 'column', alignItems: 'center', animationDuration: (1.5 + Math.random() * .5) + 's' } }, h(MonsterAvatar, { attributes: p.avatar, size: 80 }), h('div', { style: { fontWeight: 800, marginTop: 4 } }, p.name))))),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 20, justifyContent: 'center' } }, players.map(p => h('div', { key: p.userId, className: 'animate-bounce', style: { display: 'flex', flexDirection: 'column', alignItems: 'center', animationDuration: (1.5 + Math.random() * .5) + 's' } }, h(MonsterAvatar, { attributes: p.avatar, size: 80 }), h('div', { style: { marginTop: 6, background: 'rgba(107,33,168,.8)', padding: '3px 12px', borderRadius: 99, fontWeight: 800, fontSize: 14 } }, p.name))), !players.length && h('div', { style: { color: '#c084fc', fontWeight: 800, letterSpacing: '.1em' } }, 'WAITING FOR PLAYERS…'))),
         h('button', { onClick: startGame, disabled: players.length < 2, style: sBtn(players.length < 2 ? '#4b5563' : '#be123c', { width: '100%', maxWidth: 440, minHeight: 72, fontSize: 24 }) }, players.length < 2 ? `Waiting for ${2 - players.length} more...` : `Feed Marty (${players.length} ready)`),
-        h('div', { style: { display: 'flex', gap: 24, justifyContent: 'center', marginTop: 18, flexWrap: 'wrap' } }, [['Games', () => onGames && onGames(), '#67e8f9'], ['Manage Players', () => setShowKick(true), '#f472b6'], ['Close Room', goBack, '#9ca3af']].map(([t, f, c]) => h('button', { key: t, onClick: f, style: { background: 'none', border: 'none', color: c, textDecoration: 'underline', fontWeight: 800, fontSize: 18 } }, t))));
+        h('div', { style: { display: 'flex', gap: 24, justifyContent: 'center', marginTop: 18, flexWrap: 'wrap' } }, [['Games', () => onGames && onGames(), '#67e8f9'], ['Manage Players', () => setShowKick(true), '#f472b6'], ['Close Room', goBack, '#9ca3af']].map(([t, f, c]) => h('button', { key: t, onClick: f, style: { background: 'none', border: 'none', color: c, textDecoration: 'underline', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', fontSize: 14 } }, t))));
     else body = scene ? h(MtyView, { s: scene, uid: null, send: () => { }, host: true, live, goBack }) : null;
     const playing = phase !== 'LOBBY' && phase !== 'END';
     return h('div', { style: { width: '100%', maxWidth: 1100, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', position: 'relative', zIndex: 10 }, className: 'fade-in' },
-        playing && h('div', { style: { width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' } },
-            h('button', { onClick: () => { S.current.skip = true; }, style: sBtn('rgba(75,85,99,.8)', { minHeight: 36, fontSize: 13, padding: '4px 16px', width: 'auto' }) }, 'Skip'),
-            h('div', { style: { background: 'rgba(88,28,135,.85)', border: '1px solid #e11d48', borderRadius: 14, padding: '6px 14px', display: 'flex', alignItems: 'center', gap: 10, fontWeight: 800 } }, h('span', { style: { fontSize: 11, color: '#fda4af', letterSpacing: '.1em', textTransform: 'uppercase' } }, 'Alive'), h('span', { style: { fontSize: 22 } }, st.alive.size + ' / ' + players.length))),
+        playing && h('div', { className: 'scale-in', style: { position: 'fixed', top: 12, right: 12, zIndex: 50, background: 'rgba(88,28,135,.85)', backdropFilter: 'blur(8px)', border: '1px solid #ec4899', borderRadius: 14, padding: '8px 14px', textAlign: 'right' } }, h('div', { style: { fontSize: 11, color: '#f9a8d4', fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase' } }, 'Join as Audience'), h('div', { style: { fontFamily: 'monospace', fontSize: 34, fontWeight: 900, letterSpacing: '.15em' } }, roomCode), audience.length > 0 && h('div', { style: { fontSize: 12, color: '#67e8f9', fontWeight: 700 } }, audience.length + ' watching')),
+        playing && phase !== 'FINAL' && h('div', { style: { position: 'fixed', top: 12, left: 12, zIndex: 50, display: 'flex', gap: 10, alignItems: 'center' } }, h('button', { onClick: () => { S.current.skip = true; }, style: sBtn('#4b5563', { minHeight: 40, fontSize: 13, width: 'auto', padding: '4px 16px' }) }, 'Skip'), h('div', { style: { background: 'rgba(88,28,135,.85)', border: '1px solid #e11d48', borderRadius: 14, padding: '6px 14px', fontWeight: 800 } }, h('span', { style: { fontSize: 11, color: '#fda4af', letterSpacing: '.1em', textTransform: 'uppercase', marginRight: 8 } }, 'Alive'), h('span', { style: { fontSize: 22 } }, st.alive.size + ' / ' + players.length))),
         body,
         showKick && ReactDOM.createPortal(h('div', { style: { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.8)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 } }, h('div', { style: { ...glass, padding: 24, width: '100%', maxWidth: 480, maxHeight: '80vh', overflowY: 'auto', border: '1px solid #e11d48', textAlign: 'left' } }, h('h3', { style: { fontWeight: 900, fontSize: 22, marginBottom: 10 } }, 'Manage Players'),
             [...players.map(p => [p, 'Player']), ...audience.map(p => [p, 'Audience'])].map(([p, k]) => h('div', { key: p.userId, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(88,28,135,.5)', padding: 10, borderRadius: 10, marginBottom: 8 } }, h('span', null, p.name + ' - ' + k), h('button', { onClick: () => kick(p.userId), style: sBtn('#dc2626', { minHeight: 34, fontSize: 12, padding: '4px 12px' }) }, 'Kick'))),
@@ -6837,7 +6839,7 @@ const PhoneGame = ({ game, goBack, onGames }) => {
 
 const App = () => {
     const [view, setView] = useState(() => { try { const q = new URLSearchParams(location.search), m = q.get('mode'); if (m === 'phone') return IS_PHONE ? 'PHONE' : 'HOST'; if (m === 'host') return 'HOST'; if (m === 'join' || q.get('room')) return 'JOIN'; } catch (e) { } return 'MENU'; });
-    window.__blView = view;
+    window.__blView = view; if (view === 'MENU') { window.__blRoom = ''; window.__blEnded = false; }
     const [game, setGame] = useState(() => { try { return localStorage.getItem('bl_game') || 'madness'; } catch (e) { return 'madness'; } });
     const [menuFx, setMenuFx] = useState(null);
     useEffect(() => { const g = SGAMES.find(x => x.id === game) || SGAMES[0]; document.title = g.name; }, [game]);
@@ -7210,7 +7212,7 @@ const OnlineHost = ({ goBack, onGames }) => {
     }, [players, audience, gameState, round, clashes, currentClashIndex, settings]);
     useEffect(() => {
         const code = generateCode();
-        setRoomCode(code); window.__blRoom = code; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
+        setRoomCode(code); window.__blRoom = code; window.__blEnded = false; try { window.dispatchEvent(new Event('bl-room')); } catch (e) { } BLSND.preload();
         const mqttClient = mqtt.connect(MQTT_URL + '/' + code, MQTT_OPTS);
         const mockConnections = {};
         mqttClient.on('connect', () => {
@@ -7258,7 +7260,7 @@ const OnlineHost = ({ goBack, onGames }) => {
         window.addEventListener('blersjda-host-cmd', handleHostCmd);
         return () => window.removeEventListener('blersjda-host-cmd', handleHostCmd);
     }, []);
-    useSpiderSender(['VOTING', 'REVEAL', 'ROUND_END', 'GAME_END'].includes(gameState), () => Object.values(connectionsRef.current));
+    useSpiderSender(['VOTING', 'REVEAL', 'ROUND_END', 'GAME_END'].includes(gameState), () => Object.values(connectionsRef.current)); useEffect(() => { window.__blEnded = gameState === 'GAME_END'; if (window.__blEnded) { try { navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: 'bl-host' }).then(l => l.forEach(n => n.close()))).catch(() => { }); try { navigator.clearAppBadge && navigator.clearAppBadge(); } catch (e) { } } catch (e) { } } }, [gameState]);
     useBattleSender(() => Object.values(connectionsRef.current));
     const broadcast = (type, payload) => {
         Object.values(connectionsRef.current).forEach(conn => {
@@ -8713,7 +8715,7 @@ if (!window.BL_CAST_RX) root.render(React.createElement(React.Fragment, null, Re
     if (!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.ready.then(function (reg) {
       if (document.hidden) {
-        if (window.__blRoom && window.Notification && Notification.permission === 'granted')
+        if (window.__blRoom && !window.__blEnded && window.Notification && Notification.permission === 'granted')
           reg.showNotification('Your game is live \uD83C\uDFAE', { body: 'Hosting pauses in the background. Tap to jump back in.', tag: 'bl-host', icon: 'icons/icon-192.png', badge: 'icons/monochrome-96.png', renotify: false, silent: true });
       } else {
         reg.getNotifications({ tag: 'bl-host' }).then(function (l) { l.forEach(function (n) { n.close(); }); });
