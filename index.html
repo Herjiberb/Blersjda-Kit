@@ -6339,14 +6339,14 @@ const mtyHead = (t, c, z) => React.createElement('h2', { style: { ...sFont, font
 const mtyMsz = (w, hh, f) => Math.max(90, Math.min(w * (f || .5), hh * .26));
 
 /* ---------- Track for the escape finale (living vs ghosts) ---------- */
-const MtyTrack = ({ board, goal, host }) => {
+const MtyTrack = ({ board, goal, host, shells }) => {
     const h = React.createElement, [go, setGo] = useState(false);
     useEffect(() => { setGo(false); const t = setTimeout(() => setGo(true), 120); return () => clearTimeout(t); }, [board]);
     const pct = (v) => Math.max(0, Math.min(100, v / goal * 100));
     const lane = host ? 46 : 36, av = host ? 38 : 28;
     return h('div', { style: { position: 'relative', width: '100%', padding: '4px 0' } },
-        board.map(p => h('div', { key: p.u, style: { position: 'relative', height: lane, margin: '3px 0', borderRadius: 12, background: p.ghost ? 'rgba(148,163,184,.08)' : 'rgba(34,197,94,.14)', border: '1px solid ' + (p.ghost ? 'rgba(255,255,255,.12)' : 'rgba(74,222,128,.6)') } },
-            h('div', { style: { position: 'absolute', left: 0, right: av + 4, top: 0, bottom: 0 } }, h('div', { style: { position: 'absolute', left: pct(go ? p.pos : (p.from == null ? p.pos : p.from)) + '%', top: (lane - av) / 2, transition: 'left 1.4s cubic-bezier(.3,1.3,.5,1)', width: av, height: av, opacity: p.ghost ? .6 : 1 } }, h(MonsterAvatar, { attributes: p.avatar, size: av }), h('div', { style: { position: 'absolute', right: -6, bottom: -4 } }, p.ghost ? MI.ghost(host ? 20 : 16) : MI.heart(host ? 20 : 16)))),
+        board.map(p => h('div', { key: p.u, style: { position: 'relative', height: lane, margin: '3px 0', borderRadius: 12, background: p.ghost ? 'repeating-linear-gradient(90deg,rgba(148,163,184,.12) 0 14px,rgba(148,163,184,.04) 14px 28px)' : 'repeating-linear-gradient(90deg,rgba(132,101,52,.40) 0 14px,rgba(101,120,56,.32) 14px 28px)', border: '1px solid ' + (p.ghost ? 'rgba(255,255,255,.12)' : 'rgba(74,222,128,.6)') } },
+            h('div', { style: { position: 'absolute', left: 0, right: av + 4, top: 0, bottom: 0 } }, (shells || []).map(sx => h('div', { key: 's' + sx, style: { position: 'absolute', left: pct(sx) + '%', top: 0, bottom: 0, width: av, background: 'rgba(239,68,68,.3)', border: '1px dashed #f87171', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fecaca', fontWeight: 900, fontSize: host ? 20 : 14 } }, '!')), h('div', { style: { position: 'absolute', left: pct(go ? p.pos : (p.from == null ? p.pos : p.from)) + '%', top: (lane - av) / 2, transition: 'left 1.4s cubic-bezier(.3,1.3,.5,1)', width: av, height: av, opacity: p.ghost ? .6 : 1 } }, h(MonsterAvatar, { attributes: p.avatar, size: av }), h('div', { style: { position: 'absolute', right: -6, bottom: -4 } }, p.ghost ? MI.ghost(host ? 20 : 16) : MI.heart(host ? 20 : 16)))),
             h('div', { style: { position: 'absolute', right: 4, top: 4, bottom: 4, display: 'flex', alignItems: 'center' } }, MI.door(host ? 30 : 22)),
             h('div', { style: { position: 'absolute', left: 8, top: 0, bottom: 0, display: 'flex', alignItems: 'center', fontWeight: 900, fontSize: host ? 15 : 11, color: p.ghost ? '#cbd5e1' : '#bbf7d0', maxWidth: '40%', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', pointerEvents: 'none', textShadow: '0 1px 3px #000' } }, p.name))));
 };
@@ -6358,13 +6358,14 @@ const MtyQ = ({ s, send, host, live }) => {
     const go = (i) => { if (!can || pick !== null) return; setPick(i); mtyTone(660, .08, 'sine', .06); send({ k: fin ? 'fa' : 'a', tid: s.tid, c: i }); };
     return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 1000 : 560, gap: host ? 18 : 10 } },
         h('div', { style: { width: '100%', display: 'flex', alignItems: 'center', gap: 10 } }, h('span', { style: { ...sFont, color: '#fda4af', fontSize: host ? 26 : 18, whiteSpace: 'nowrap', letterSpacing: '.08em' } }, fin ? 'ESCAPE ' + s.rn : 'QUESTION ' + s.n), h(MtyBar, { dl: s.dl, tot: s.tot }), h(MtyTm, { dl: s.dl })),
-        fin && h(MtyTrack, { board: s.board, goal: s.goal, host }),
+        fin && h(MtyTrack, { board: s.board, goal: s.goal, host, shells: s.shells }),
+        fin && s.shells && h('div', { style: { fontWeight: 900, color: '#fca5a5', fontSize: host ? 24 : 14 } }, 'INCOMING SHELLS on steps ' + s.shells.join(' & ') + '. Answer right to dive for cover. Answer wrong on a marked step and you are blown back 2!'),
         s.tag && h('div', { style: { alignSelf: 'center', background: '#be123c', color: '#fff', fontWeight: 900, letterSpacing: '.2em', fontSize: 12, padding: '3px 12px', borderRadius: 99 } }, 'ADULT QUESTION'),
         h('div', { className: 'mty-pop', style: { width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,.08)', border: '2px solid rgba(253,164,175,.35)', borderRadius: 22, padding: host ? 28 : 16, fontWeight: 900, fontSize: host ? 'clamp(24px,3.4vw,44px)' : 'clamp(18px,5vw,24px)', lineHeight: 1.2 } }, s.q),
         h('div', { style: { display: 'grid', gridTemplateColumns: two ? '1fr 1fr' : '1fr', gap: 10, width: '100%' } }, s.ch.map((c, i) => h('button', { key: i, className: 'mty-ans', disabled: !can || pick !== null, onClick: () => go(i), style: { background: MTY_ACOL[i], opacity: pick !== null && pick !== i ? .35 : 1, outline: pick === i ? '4px solid #fff' : 'none', fontSize: host ? 'clamp(18px,2.4vw,30px)' : 18, cursor: can ? 'pointer' : 'default' } }, h('span', { style: { width: 34, height: 34, borderRadius: i % 2 ? 17 : 8, background: 'rgba(0,0,0,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none', fontSize: 18 } }, 'ABCD'[i]), h('span', { style: { lineHeight: 1.15 } }, c)))),
         host ? h('div', { style: { fontWeight: 900, fontSize: 24, color: '#a5f3fc' } }, 'Answered: ' + ((live && live.n) || 0) + ' / ' + ((live && live.tot) || 0))
-            : s.ghost ? h('div', { style: { color: '#fda4af', fontWeight: 800 } }, 'You are a ghost. Watch Marty work.')
-                : fin0 && !pick ? h('div', { style: { color: s.ghost ? '#cbd5e1' : '#86efac', fontWeight: 800 } }, s.ghost ? 'You are a GHOST. Pass a living player to steal their life.' : 'You are ALIVE. Do not let a ghost pass you.') : !s.canAnswer ? h('div', { style: { color: '#fda4af', fontWeight: 800 } }, 'Spectating') : pick !== null ? h('div', { className: 'mty-pop', style: { color: '#86efac', fontWeight: 900, fontSize: 18 } }, 'Locked in. Marty is watching...') : null);
+            : s.ghost && !fin0 ? h('div', { style: { color: '#fda4af', fontWeight: 800 } }, 'You have fallen. Watch Marty work.')
+                : fin0 && !pick ? h('div', { style: { color: s.ghost ? '#cbd5e1' : '#86efac', fontWeight: 800 } }, s.ghost ? 'You are a FALLEN SOLDIER. Advance past a living soldier to take their place.' : 'You are ALIVE. Take cover from shells and do not let a fallen soldier overtake you.') : !s.canAnswer ? h('div', { style: { color: '#fda4af', fontWeight: 800 } }, 'Spectating') : pick !== null ? h('div', { className: 'mty-pop', style: { color: '#86efac', fontWeight: 900, fontSize: 18 } }, 'Locked in. Marty is watching...') : null);
 };
 
 /* ---------- Reveal ---------- */
@@ -6385,9 +6386,10 @@ const MtyFinReveal = ({ s, host }) => {
     const h = React.createElement, sw = s.swaps || [];
     return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', maxWidth: host ? 1000 : 560 } }, mtyHead('ESCAPE ' + s.rn, '#fcd34d', host ? 36 : 26),
         h('div', { style: { fontWeight: 800, color: '#e9d5ff', fontSize: host ? 22 : 14 } }, s.q), h('div', { className: 'mty-pop', style: { background: '#15803d', border: '3px solid #86efac', borderRadius: 16, padding: '8px 18px', fontWeight: 900, fontSize: host ? 30 : 20 } }, s.ch[s.ans]),
-        h(MtyTrack, { board: s.board, goal: s.goal, host }),
-        sw.map((x, i) => h('div', { key: i, className: 'mty-pop', style: { animationDelay: (1.4 + i * .3) + 's', ...sFont, color: '#c4b5fd', fontSize: host ? 28 : 18, display: 'flex', alignItems: 'center', gap: 8 } }, MI.ghost(host ? 30 : 22), x.g + ' steals the life of ' + x.l)),
-        s.you && h('div', { style: { fontWeight: 900, fontSize: 18, color: s.you.ok ? '#86efac' : '#fca5a5' } }, (s.you.swap === 'took' ? 'You stole a life! You are ALIVE. ' : s.you.swap === 'lost' ? 'A ghost stole your life. You are a ghost now. ' : '') + (s.you.ok ? 'Correct! +' + s.you.gain + ' step' + (s.you.gain > 1 ? 's' : '') : 'Wrong. No steps.')));
+        h(MtyTrack, { board: s.board, goal: s.goal, host, shells: s.shells }),
+        (s.hits || []).length > 0 && h('div', { className: 'mty-pop', style: { fontWeight: 900, color: '#fca5a5', fontSize: host ? 24 : 16 } }, 'DIRECT HIT: ' + s.hits.join(', ') + ' blown back 2 steps'),
+        sw.map((x, i) => h('div', { key: i, className: 'mty-pop', style: { animationDelay: (1.4 + i * .3) + 's', ...sFont, color: '#c4b5fd', fontSize: host ? 28 : 18, display: 'flex', alignItems: 'center', gap: 8 } }, MI.ghost(host ? 30 : 22), x.g + ' rises from the fallen and takes ' + x.l + '\u2019s place')),
+        s.you && h('div', { style: { fontWeight: 900, fontSize: 18, color: s.you.ok ? '#86efac' : '#fca5a5' } }, (s.you.hit ? 'DIRECT HIT! Blown back 2 steps. ' : s.you.cover ? 'You dove into cover as shells landed. ' : '') + (s.you.swap === 'took' ? 'You rose from the fallen! You are ALIVE again. ' : s.you.swap === 'lost' ? 'You were overrun. You are a fallen soldier now. ' : '') + (s.you.ok ? 'Correct! +' + s.you.gain + ' step' + (s.you.gain > 1 ? 's' : '') : 'Wrong. No steps.')));
 };
 
 /* ---------- Generic card ---------- */
@@ -6577,6 +6579,73 @@ const MtyMelt = ({ s, send, host, live }) => {
         h('div', { style: { color: '#fda4af', fontWeight: 800 } }, host ? 'Live scores' : 'Watching: ' + (s.diers || []).map(d => d.name).join(', ')));
 };
 
+/* ---------- Rock Memory / Marty Memory ---------- */
+const MTY_ROCKS = [{ n: 'Metabasalt', c: '#374443', sp: '#6b8f86' }, { n: 'Granite', c: '#e2b5ae', sp: '#3a3a3a' }, { n: 'Slate', c: '#5f7186', sp: '#a7b6c8' }, { n: 'Sandstone', c: '#dfae66', sp: '#f6dca5' }, { n: 'Limestone', c: '#efebdc', sp: '#a8a28a' }];
+const MtyRockIcon = ({ k, size = 56 }) => {
+    const h = React.createElement, R = MTY_ROCKS[k], o = { stroke: '#0b0b12', strokeWidth: 2, strokeLinejoin: 'round' }, ln = { fill: 'none', stroke: R.sp, strokeWidth: 1.8, strokeLinecap: 'round' };
+    const g = [
+        [h('path', { key: 'a', d: 'M7 31L13 14L27 7L41 14L43 32L31 42L14 40Z', fill: R.c, ...o }), h('path', { key: 'b', d: 'M13 14L25 25L41 14M25 25L31 42M25 25L7 31', ...ln }), h('circle', { key: 'c', cx: 34, cy: 28, r: 2, fill: R.sp }), h('circle', { key: 'd', cx: 17, cy: 33, r: 1.6, fill: R.sp })],
+        [h('path', { key: 'a', d: 'M5 30C5 16 15 7 26 8C38 9 44 19 42 31C40 40 30 43 20 42C10 41 5 37 5 30Z', fill: R.c, ...o })].concat([[16, 18], [27, 15], [34, 24], [22, 28], [12, 30], [31, 35], [25, 37], [18, 24], [38, 32]].map(([x, y], i) => h('circle', { key: 'p' + i, cx: x, cy: y, r: i % 2 ? 1.8 : 2.4, fill: i % 3 ? R.sp : '#fff' }))),
+        [h('path', { key: 'a', d: 'M4 17L35 7L44 21L40 38L9 42Z', fill: R.c, ...o }), h('path', { key: 'b', d: 'M7 24L42 14M7 31L42 26M9 37L41 33', ...ln })],
+        [h('rect', { key: 'a', x: 5, y: 8, width: 38, height: 33, rx: 12, fill: R.c, ...o }), h('path', { key: 'b', d: 'M9 19Q17 15 24 19T40 19M8 27Q16 23 24 27T41 27M10 35Q17 31 24 35T39 35', ...ln })],
+        [h('circle', { key: 'a', cx: 24, cy: 25, r: 18, fill: R.c, ...o }), h('path', { key: 'b', d: 'M24 25a3 3 0 1 1 3 3a7 7 0 1 1-7-7', ...ln }), h('path', { key: 'c', d: 'M12 36l4-3M34 14l3 3', ...ln })]];
+    return h('svg', { viewBox: '0 0 48 48', width: size, height: size }, g[k]);
+};
+const MTY_FC = ['#e0b97d', '#7aa2e8'], MTY_FCN = ['Burlap', 'Blue'], MTY_ENN = ['Buttons', 'X eyes'];
+const MtyFace = ({ c, e, size = 110 }) => {
+    const h = React.createElement, dk = '#3b2a1a';
+    return h('svg', { viewBox: '0 0 120 120', width: size, height: size },
+        h('rect', { x: 14, y: 12, width: 92, height: 100, rx: 30, fill: c == null ? '#94a3b8' : MTY_FC[c], stroke: dk, strokeWidth: 4 }),
+        h('path', { d: 'M60 12v16', stroke: dk, strokeWidth: 3, strokeDasharray: '4 4' }),
+        e === 0 && [42, 78].map(x => h('g', { key: x }, h('circle', { cx: x, cy: 58, r: 11, fill: dk }), h('circle', { cx: x - 3, cy: 54, r: 3, fill: '#fff' }))),
+        e === 1 && [42, 78].map(x => h('path', { key: x, d: 'M' + (x - 9) + ' 49L' + (x + 9) + ' 67M' + (x + 9) + ' 49L' + (x - 9) + ' 67', stroke: dk, strokeWidth: 6, strokeLinecap: 'round' })),
+        h('path', { d: 'M38 90Q60 102 82 90', stroke: dk, strokeWidth: 4, fill: 'none', strokeLinecap: 'round' }));
+};
+const useMemPhase = (s, memo) => {
+    const el0 = () => Math.max(0, s.tot - Math.max(0, (s.dl - Date.now()) / 1000)), [ph, setPh] = useState(() => el0() < memo ? 'show' : 'input');
+    useEffect(() => { const el = el0(); if (el >= memo) return; const t = setTimeout(() => setPh('input'), (memo - el) * 1000); return () => clearTimeout(t); }, []);
+    return ph;
+};
+const mtyMemBtn = { background: 'rgba(255,255,255,.1)', border: '2px solid rgba(255,255,255,.3)', borderRadius: 14, padding: 6, color: '#fff', fontWeight: 900, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 };
+const MtyMemWatch = ({ s, host, live, label }) => { const h = React.createElement, [w, hh] = useWinW(); return h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 } }, h(MartyDoll, { mood: 'idle', arms: 'pump', size: mtyMsz(w, hh, host ? .22 : .35) }), h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' } }, (s.diers || []).map(d => h(MonsterAvatar, { key: d.u, attributes: d.avatar, size: host ? 56 : 40 }))), h('div', { style: { fontWeight: 900, fontSize: host ? 24 : 16, color: '#a5f3fc' } }, label + ' Locked in: ' + ((live && live.n) || 0) + ' / ' + ((live && live.tot) || 0))); };
+const MtyMemBar = ({ s, host, title }) => { const h = React.createElement; return h('div', { style: { width: '100%', display: 'flex', alignItems: 'center', gap: 10 } }, h('span', { style: { ...sFont, color: '#fda4af', fontSize: host ? 26 : 17, whiteSpace: 'nowrap' } }, title), h(MtyBar, { dl: s.dl, tot: s.tot }), h(MtyTm, { dl: s.dl })); };
+const MtyMemControls = ({ ans, setAns, n, locked, lock }) => { const h = React.createElement; return h('div', { style: { display: 'flex', gap: 8, width: '100%' } },
+    h('button', { className: 'mty-ans', disabled: locked || !ans.length, onClick: () => setAns(a => a.slice(0, -1)), style: { background: '#475569', justifyContent: 'center', flex: 1, minHeight: 48 } }, 'UNDO'),
+    h('button', { className: 'mty-ans', disabled: locked || !ans.length, onClick: () => lock(ans), style: { background: ans.length >= n ? '#16a34a' : '#7e22ce', justifyContent: 'center', flex: 2, minHeight: 48 } }, locked ? 'LOCKED IN' : 'LOCK IN (' + ans.length + '/' + n + ')')); };
+const MtyRock = ({ s, send, host, live }) => {
+    const h = React.createElement, [w] = useWinW(), ph = useMemPhase(s, s.memo), [ans, setAns] = useState([]), [locked, setLocked] = useState(false), left = useLeft(s.dl), you = !host && s.you && !s.ghost;
+    const slot = host ? 112 : Math.min(88, (w - 60) / 3);
+    const lock = (a) => { if (locked) return; setLocked(true); send({ k: 'rk', tid: s.tid, p: a }); };
+    useEffect(() => { if (you && ph === 'input' && left <= 0 && !locked && ans.length) lock(ans); }, [left]);
+    const add = (k) => { if (!you || ph !== 'input' || locked || ans.length >= 9 || left <= 0) return; mtyTone(260 + k * 70, .07, 'triangle', .06); setAns(a => [...a, k]); };
+    const grid = (arr, names) => h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3,' + slot + 'px)', gap: 8, justifyContent: 'center' } }, Array.from({ length: 9 }, (_, i) => h('div', { key: i, className: names ? 'mty-pop' : '', style: { width: slot, height: slot, borderRadius: 16, background: 'rgba(255,255,255,.08)', border: '2px solid ' + (arr[i] != null ? 'rgba(253,164,175,.6)' : 'rgba(255,255,255,.2)'), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', animationDelay: names ? i * .06 + 's' : '0s' } }, arr[i] != null ? [h(MtyRockIcon, { key: 'i', k: arr[i], size: slot * .66 }), names && h('div', { key: 'n', style: { fontSize: host ? 14 : 10, fontWeight: 900, color: '#e9d5ff' } }, MTY_ROCKS[arr[i]].n)] : h('span', { style: { ...sFont, color: '#6b21a8', fontSize: 26 } }, i + 1))));
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', gap: 10, maxWidth: host ? 900 : 560 } }, h(MtyMemBar, { s, host, title: 'ROCK MEMORY' }),
+        h('div', { style: { color: '#e9d5ff', fontWeight: 800, fontSize: host ? 22 : 14 } }, ph === 'show' ? 'MEMORIZE the 9 rocks and their order!' : you ? 'Rebuild the pattern in order. Most correct lives; ties go to the fastest.' : 'The rocks are hidden. They are rebuilding...'),
+        ph === 'show' ? grid(s.pat, true) : you ? h(React.Fragment, null, grid(ans, false),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 6, width: '100%' } }, MTY_ROCKS.map((r, k) => h('button', { key: k, onClick: () => add(k), disabled: locked, style: mtyMemBtn }, h(MtyRockIcon, { k, size: host ? 56 : 44 }), h('span', { style: { fontSize: 10 } }, r.n)))),
+            h(MtyMemControls, { ans, setAns, n: 9, locked, lock }), locked && h('div', { style: { fontWeight: 900, color: '#86efac' } }, 'Locked in! Waiting for the others...'))
+            : h(MtyMemWatch, { s, host, live, label: '' }));
+};
+const MtyMmem = ({ s, send, host, live }) => {
+    const h = React.createElement, ph = useMemPhase(s, s.memo), [i, setI] = useState(-1), [ans, setAns] = useState([]), [locked, setLocked] = useState(false), left = useLeft(s.dl), you = !host && s.you && !s.ghost, color = s.ask === 'color';
+    useEffect(() => { if (ph !== 'show') return; const el = Math.max(0, s.tot - Math.max(0, (s.dl - Date.now()) / 1000)) * 1000, ts = []; for (let k = 0; k < 6; k++) ts.push(setTimeout(() => { setI(k); mtyTone(300 + k * 45, .08, 'square', .05); }, Math.max(0, 400 + k * 900 - el))); ts.push(setTimeout(() => setI(-2), Math.max(0, 400 + 6 * 900 - el))); return () => ts.forEach(clearTimeout); }, []);
+    const lock = (a) => { if (locked) return; setLocked(true); send({ k: 'mm', tid: s.tid, p: a }); };
+    useEffect(() => { if (you && ph === 'input' && left <= 0 && !locked && ans.length) lock(ans); }, [left]);
+    const add = (k) => { if (!you || ph !== 'input' || locked || ans.length >= 6 || left <= 0) return; mtyTone(260 + k * 120, .07, 'triangle', .06); setAns(a => [...a, k]); };
+    const sz = host ? 220 : 170, chip = host ? 64 : 46;
+    return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', gap: 10, maxWidth: host ? 900 : 560 } }, h(MtyMemBar, { s, host, title: 'MARTY MEMORY' }),
+        ph === 'show' ? h(React.Fragment, null,
+            h('div', { style: { color: '#e9d5ff', fontWeight: 800, fontSize: host ? 22 : 14 } }, 'Watch Marty\u2019s 6 faces. Remember BOTH color and eyes!'),
+            i >= 0 && i < 6 ? h('div', { key: i, className: 'mty-pop', style: { display: 'flex', flexDirection: 'column', alignItems: 'center' } }, h(MtyFace, { c: s.faces[i].c, e: s.faces[i].e, size: sz }), h('div', { style: { ...sFont, fontSize: 22, color: '#fcd34d' } }, (i + 1) + ' / 6')) : h('div', { style: { ...sFont, fontSize: host ? 34 : 24, color: i === -2 ? '#fda4af' : '#fcd34d', minHeight: sz } }, i === -2 ? 'Marty hides...' : 'Get ready...'))
+            : h(React.Fragment, null,
+                h('div', { className: 'mty-pop', style: { ...sFont, fontSize: host ? 40 : 26, color: '#86efac' } }, 'ENTER THE ' + (color ? 'COLOR' : 'EYE') + ' PATTERN'),
+                you ? h(React.Fragment, null,
+                    h('div', { style: { display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' } }, Array.from({ length: 6 }, (_, k) => h('div', { key: k, style: { width: chip, height: chip, borderRadius: 12, background: 'rgba(255,255,255,.08)', border: '2px solid rgba(255,255,255,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center' } }, ans[k] != null ? h(MtyFace, color ? { c: ans[k], e: null, size: chip - 8 } : { c: null, e: ans[k], size: chip - 8 }) : h('span', { style: { ...sFont, color: '#6b21a8' } }, k + 1)))),
+                    h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, width: '100%' } }, [0, 1].map(k => h('button', { key: k, onClick: () => add(k), disabled: locked, style: { ...mtyMemBtn, padding: 10 } }, h(MtyFace, color ? { c: k, e: null, size: host ? 110 : 90 } : { c: null, e: k, size: host ? 110 : 90 }), h('span', { style: { fontSize: 16 } }, color ? MTY_FCN[k] : MTY_ENN[k])))),
+                    h(MtyMemControls, { ans, setAns, n: 6, locked, lock }), locked && h('div', { style: { fontWeight: 900, color: '#86efac' } }, 'Locked in! Waiting for the others...'))
+                    : h(MtyMemWatch, { s, host, live, label: '' })));
+};
+
 /* ================= MARTY: dispatcher (used by phones AND the host screen) ================= */
 const MtyView = ({ s, uid, send, host, live, goBack }) => {
     const h = React.createElement;
@@ -6593,6 +6662,8 @@ const MtyView = ({ s, uid, send, host, live, goBack }) => {
         case 'lun': return h(MtyLun, { key: s.tid, s, send, host, live });
         case 'lunr': return h(MtyLunRev, { key: s.tid, s, uid, host });
         case 'thr': return h(MtyThr, { key: s.tid, s, send, host, live });
+        case 'rock': return h(MtyRock, { key: s.tid, s, send, host, live });
+        case 'mmem': return h(MtyMmem, { key: s.tid, s, send, host, live });
         case 'fate': return h(MtyFate, { key: s.tid, s, uid, host });
         case 'end': return h(MtyEnd, { s, uid, host, goBack });
         default: return h(MtyCard, { s: { title: s.msg || 'Hang tight...', mood: 'idle', arms: 'down' }, host });
@@ -6619,7 +6690,7 @@ const MartyPanel = ({ g }) => {
         h('div', { style: { ...card, overflowX: 'auto' } }, h('table', { style: { width: '100%', fontWeight: 700, fontSize: 14 } }, h('thead', null, h('tr', { style: { color: '#f9a8d4', textAlign: 'left' } }, ['Player', 'Pts', 'Right', 'Death games', 'Survived', 'Final step', 'Result'].map(c => h('th', { key: c, style: { padding: '4px 8px' } }, c)))),
             h('tbody', null, g.players.map(p => { const s = (M.stats || {})[p.userId] || {}; return h('tr', { key: p.userId, style: { borderTop: '1px solid #fff2' } }, [p.name, p.score, s.c || 0, s.d || 0, s.sv || 0, s.steps == null ? '-' : s.steps, s.fate || ''].map((c, i) => h('td', { key: i, style: { padding: '4px 8px' } }, c))); })))),
         (M.rounds || []).map((r, i) => h('div', { key: i, style: card }, h('div', { style: { fontWeight: 900, color: '#fb7185' } }, 'QUESTION ' + r.n + (r.adult ? ' (adult)' : '')), h('div', { style: { fontWeight: 800 } }, r.q), h('div', { style: { color: '#86efac', fontSize: 13, fontWeight: 800 } }, 'Answer: ' + r.ans), h('div', { style: { fontSize: 12, color: '#a5f3fc', fontWeight: 700 } }, 'Right: ' + (r.res.filter(x => x.ok).map(x => pn(x.u)).join(', ') || 'nobody') + ' | Wrong: ' + (r.res.filter(x => !x.ok).map(x => pn(x.u)).join(', ') || 'nobody')),
-            r.death && h('div', { style: { marginTop: 4, fontSize: 13, color: '#fca5a5', fontWeight: 800 } }, r.death.t === 'wheel' ? 'Wheel: ' + pn(r.death.v) + (r.death.out === 'shrimp' ? ' lived (Shrimp)' : ' was eaten') : r.death.t === 'hide' ? 'Hide from Marty: ' + pn(r.death.v) + (r.death.out === 'found' ? ' was found and eaten' : ' hid well and lived') : ({ melt: 'Math Meltpot', dash: 'Stitch Run', lun: 'Lowest Unique Number', thr: 'Thread Memory' }[r.death.t] || 'Death game') + ': ' + (r.death.why || '')))),
+            r.death && h('div', { style: { marginTop: 4, fontSize: 13, color: '#fca5a5', fontWeight: 800 } }, r.death.t === 'wheel' ? 'Wheel: ' + pn(r.death.v) + (r.death.out === 'shrimp' ? ' lived (Shrimp)' : ' was eaten') : r.death.t === 'hide' ? 'Hide from Marty: ' + pn(r.death.v) + (r.death.out === 'found' ? ' was found and eaten' : ' hid well and lived') : ({ melt: 'Math Meltpot', dash: 'Stitch Run', lun: 'Lowest Unique Number', thr: 'Thread Memory', rock: 'Rock Memory', mmem: 'Marty Memory' }[r.death.t] || 'Death game') + ': ' + (r.death.why || '')))),
         (M.final || []).length > 0 && h('div', { style: card }, h('div', { style: { fontWeight: 900, color: '#fcd34d', marginBottom: 6 } }, 'THE ESCAPE'), M.final.map((r, i) => h('div', { key: i, style: { fontSize: 13, fontWeight: 700, marginBottom: 4 } }, 'Q' + (i + 1) + ': ' + r.q + ' (' + r.ans + ') - ' + r.res.map(x => pn(x.u) + ' ' + (x.ok ? '+' : '') + x.pos).join(', ') + (r.swaps.length ? ' | ' + r.swaps.map(x => pn(x.g) + ' stole ' + pn(x.l) + "'s life").join(', ') : '')))));
 };
 /* ================= MARTY: Hide from Marty / Lowest Unique Number / Thread Memory + head-explode & choke visuals ================= */
@@ -6763,14 +6834,14 @@ const MtyThr = ({ s, send, host, live }) => {
     const h = React.createElement, [w, hh] = useWinW(), [lit, setLit] = useState(-1), [phase, setPhase] = useState('wait'), [r, setR] = useState(0), [taps, setTaps] = useState(0), [out, setOut] = useState(false), [ind, setInd] = useState(null), litT = useRef(0), you = !host && s.you && !s.ghost;
     const flash = (c, ms) => { setLit(c); mtyTone(MTY_THR_F[c], ms / 1000, 'triangle', .09); clearTimeout(litT.current); litT.current = setTimeout(() => setLit(-1), ms); };
     useEffect(() => {
-        const f = (e) => { const d = e.detail || {}; if (d.tid !== s.tid) return; if (d.m === 'tmq') { setPhase('watch'); setR(d.r); setTaps(0); setInd(null); } else if (d.m === 'tms') flash(d.c, 340); else if (d.m === 'tmi') { setPhase('input'); setTaps(0); setInd({ dl: Date.now() + d.tl * 1000, tot: d.tl }); } else if (d.m === 'tmo') { setInd(null); if (d.ok) setPhase('done'); else { setOut(true); setPhase('out'); mtyChokeSfx(); } } };
+        const f = (e) => { const d = e.detail || {}; if (d.tid !== s.tid) return; if (d.m === 'tmq') { setPhase('watch'); setR(d.r); setTaps(0); setInd(null); } else if (d.m === 'tms') flash(d.c, d.ms || 300); else if (d.m === 'tmi') { setPhase('input'); setTaps(0); setInd({ dl: Date.now() + d.tl * 1000, tot: d.tl }); } else if (d.m === 'tmo') { setInd(null); if (d.ok) setPhase('done'); else { setOut(true); setPhase('out'); mtyChokeSfx(); } } };
         const ev = host ? 'mty-hev' : 'mty-ev'; window.addEventListener(ev, f); return () => { window.removeEventListener(ev, f); clearTimeout(litT.current); };
     }, [s.tid]);
     const tap = (c) => { if (!you || phase !== 'input' || out) return; flash(c, 200); setTaps(t => t + 1); send({ k: 'tm', tid: s.tid, c }); };
     const sz = Math.min(host ? hh * .3 : (w - 60) / 2, hh * .26, 190), tm = (live && live.tm) || {};
     const status = host ? 'Round ' + (tm.rn || 0) : out ? 'TANGLED! You are out.' : phase === 'watch' ? 'WATCH CLOSELY' : phase === 'input' ? 'YOUR TURN: ' + taps + ' / ' + r : phase === 'done' ? 'Smooth! Wait for the others...' : 'Get ready...';
     return h('div', { style: { ...mtyBox, justifyContent: 'flex-start', gap: 8, maxWidth: host ? 900 : 560 } }, mtyHead('THREAD MEMORY', '#fda4af', host ? 44 : 28),
-        h('div', { style: { color: '#e9d5ff', fontWeight: 800, fontSize: host ? 22 : 13 } }, 'Copy the 8-thread pattern. The most rounds survived lives. Tangle up and Marty chokes you. A tie for first kills everyone.'),
+        h('div', { style: { color: '#e9d5ff', fontWeight: 800, fontSize: host ? 22 : 13 } }, 'Simon says: the pattern starts at 1 thread and grows to 10. Repeat the whole thing every round. The last one still untangled lives. A tie kills everyone.'),
         h('div', { style: { ...sFont, fontSize: host ? 34 : 24, color: out ? '#f87171' : phase === 'input' ? '#86efac' : '#fcd34d', minHeight: 32 } }, status),
         ind && !host && h('div', { key: ind.dl, style: { width: '100%' } }, h(MtyBar, { dl: ind.dl, tot: ind.tot })),
         h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: host ? 18 : 12, justifyItems: 'center', opacity: out ? .4 : 1 } }, [0, 1, 2, 3].map(c => h(MtySpool, { key: c, c, lit: lit === c, size: sz, onClick: () => tap(c), disabled: !you || phase !== 'input' || out }))),
@@ -6817,6 +6888,7 @@ const MartyHost = ({ goBack, onGames }) => {
         else if (data.k === 'hp' && c.m === 'hide' && now <= c.dl + 1000 && st.hide) { const hd = st.hide; const a = [...new Set((Array.isArray(data.s) ? data.s : []).map(x => x | 0).filter(x => x >= 0 && x < 6))]; if (u === hd.v) { if (a.length) hd.pick = a[0]; } else if (hd.voters.has(u)) hd.votes[u] = a.slice(0, 2); }
         else if (data.k === 'ln' && c.m === 'lun' && isDier(u) && now <= c.dl + 1000) { const n = data.n | 0; if (n >= 1 && n <= 30) st.ln[u] = n; }
         else if (data.k === 'tm' && c.m === 'thr' && isDier(u)) tmTap(u, data.c | 0);
+        else if ((data.k === 'rk' && c.m === 'rock' || data.k === 'mm' && c.m === 'mmem') && isDier(u) && !st.rk[u] && now <= c.dl + 1000 && now >= st.rkStart) { const n = c.m === 'rock' ? 9 : 6, pp = Array.isArray(data.p) ? data.p.slice(0, n).map(x => x | 0) : []; st.rk[u] = { p: pp, t: now - st.rkStart }; }
         else if (data.k === 'dp' && c.m === 'dash' && isDier(u) && !st.dd[u]) st.dp[u] = { x: Math.max(0, Math.min(+data.x || 0, MTYD.v * MTY_T.dashCap)), dead: !!data.dead };
         else if (data.k === 'dd' && c.m === 'dash' && isDier(u) && !st.dd[u] && st.dashObs) { let lg = Array.isArray(data.l) ? data.l.slice(0, 1500).map(x => x | 0) : []; for (let i = 0; i < lg.length; i++) if (lg[i] < 0 || (i && lg[i] <= lg[i - 1])) { lg = []; break; } st.dd[u] = { t: mtySimRun(st.dashObs, lg, MTY_T.dashCap) }; }
         setTick(x => x + 1);
@@ -6885,11 +6957,11 @@ const MartyHost = ({ goBack, onGames }) => {
     const tmTap = (u, c) => { const st = S.current, tm = st.tm; if (!tm || tm.phase !== 'input' || tm.out[u] || tm.done[u] || !tm.active.includes(u)) return; const tid = st.cur.tid; if (tm.seq[tm.idx[u]] === c) { tm.idx[u]++; if (tm.idx[u] >= tm.r) { tm.done[u] = true; send(u, 'M_S', { m: 'tmo', tid, ok: true, r: tm.r }); } } else { tm.out[u] = true; tm.streak[u] = tm.rn - 1; send(u, 'M_S', { m: 'tmo', tid, ok: false, streak: tm.rn - 1 }); } };
     const thrGame = async (diers) => {
         const st = S.current, ids = diers.map(d => d.u); st.diers = ids; const tm = st.tm = { phase: 'watch', seq: [], idx: {}, done: {}, out: {}, streak: {}, r: 0, active: [...ids] }; ids.forEach(u => tm.streak[u] = 0);
-        show('thr', 240, { diers }, (u) => ({ you: isDier(u) })); speak('Thread Memory! Copy the pattern.'); await waitUntil(3000); let result = null;
+        show('thr', 240, { diers }, (u) => ({ you: isDier(u) })); speak('Thread Memory! Copy the pattern.'); await waitUntil(3000); let result = null; const full = []; while (full.length < 10) { const a = full[full.length - 1], b = full[full.length - 2], c = mtyRand(4); if (c === a && c === b) continue; full.push(c); }
         for (let r = 1; r <= 10 && !result; r++) {
-            const L = 8; tm.seq = []; tm.rn = r; while (tm.seq.length < L) { const a = tm.seq[tm.seq.length - 1], b = tm.seq[tm.seq.length - 2]; let c; do c = mtyRand(4); while (c === a && (c === b || Math.random() < .6)); tm.seq.push(c); } tm.r = L; tm.phase = 'watch'; ids.forEach(u => { tm.idx[u] = 0; delete tm.done[u]; }); bcast({ m: 'tmq', r: L }); setTick(x => x + 1); await sleep(900); chk();
-            const gap = Math.max(420, 720 - r * 30); for (let i = 0; i < L; i++) { bcast({ m: 'tms', c: tm.seq[i], i }); await sleep(gap); chk(); }
-            const tl = 3 + L * 1.2; tm.phase = 'input'; bcast({ m: 'tmi', r, tl }); await waitUntil(tl * 1000, () => tm.active.every(u => tm.done[u] || tm.out[u])); tm.phase = 'wait';
+            const L = r; tm.seq = full.slice(0, r); tm.rn = r; tm.r = L; tm.phase = 'watch'; ids.forEach(u => { tm.idx[u] = 0; delete tm.done[u]; }); bcast({ m: 'tmq', r: L }); setTick(x => x + 1); await sleep(700); chk();
+            const gap = Math.max(380, 600 - r * 22); for (let i = 0; i < L; i++) { bcast({ m: 'tms', c: tm.seq[i], i, ms: Math.round(gap * .65) }); await sleep(gap); chk(); }
+            const tl = 3 + L * .9; tm.phase = 'input'; bcast({ m: 'tmi', r, tl }); await waitUntil(tl * 1000, () => tm.active.every(u => tm.done[u] || tm.out[u])); tm.phase = 'wait';
             const failed = tm.active.filter(u => !tm.done[u]); failed.forEach(u => { if (!tm.out[u]) { tm.out[u] = true; send(u, 'M_S', { m: 'tmo', tid: st.cur.tid, ok: false, streak: r - 1 }); } tm.streak[u] = r - 1; });
             const next = tm.active.filter(u => tm.done[u]); next.forEach(u => tm.streak[u] = r); setTick(x => x + 1);
             if (next.length === 0) result = { surv: [], why: 'Everyone tangled after ' + (r - 1) + ' rounds. Marty hates ties. Everyone is strangled.' };
@@ -6909,6 +6981,27 @@ const MartyHost = ({ goBack, onGames }) => {
         show('lunr', secs, { rows, win, why }); speak(why); await waitUntil(secs * 1000);
         return { surv: win ? [winRow.ps[0].u] : [], why, kind: 'boom' };
     };
+    const memResult = (diers, pat, what) => {
+        const st = S.current, sc = diers.map(d => { const r = st.rk[d.u]; const n = r ? r.p.reduce((a, x, i) => a + (x === pat[i] ? 1 : 0), 0) : 0; return { ...d, n, t: r ? r.t : 1e9 }; });
+        const best = Math.max(...sc.map(x => x.n));
+        if (best === 0) return { surv: [], why: 'Nobody remembered ' + what + '. Marty is not impressed. Everyone is chomped.' };
+        const tops = sc.filter(x => x.n === best).sort((a, b) => a.t - b.t), w = tops[0];
+        return { surv: [w.u], why: w.name + (best === pat.length ? ' got every one right' : ' got ' + best + ' of ' + pat.length + ' right') + (tops.length > 1 ? ' and was fastest' : '') + ' and lives.' };
+    };
+    const rockGame = async (diers) => {
+        const st = S.current, ids = diers.map(d => d.u); st.diers = ids; st.rk = {};
+        const pat = Array.from({ length: 9 }, () => mtyRand(5)), memo = 8, inp = 24;
+        show('rock', memo + inp, { diers, pat, memo }, (u) => ({ you: isDier(u) })); st.rkStart = Date.now() + memo * 1000; speak('Rock Memory! Memorize the nine rocks, then rebuild them in order.');
+        await waitUntil((memo + inp) * 1000, () => Date.now() > st.rkStart && ids.every(u => st.rk[u]));
+        return memResult(diers, pat, 'the rocks');
+    };
+    const mmemGame = async (diers) => {
+        const st = S.current, ids = diers.map(d => d.u); st.diers = ids; st.rk = {};
+        const faces = Array.from({ length: 6 }, () => ({ c: mtyRand(2), e: mtyRand(2) })), ask = mtyRand(2) ? 'color' : 'eyes', pat = faces.map(f => ask === 'color' ? f.c : f.e), memo = 7, inp = 16;
+        show('mmem', memo + inp, { diers, faces, ask, memo }, (u) => ({ you: isDier(u) })); st.rkStart = Date.now() + memo * 1000; speak('Marty Memory! Watch my faces. Then I hide, and I tell you what to remember.');
+        await waitUntil((memo + inp) * 1000, () => Date.now() > st.rkStart && ids.every(u => st.rk[u]));
+        return memResult(diers, pat, 'the ' + (ask === 'color' ? 'colors' : 'eyes'));
+    };
     const hideGame = async (r, winners, qn) => {
         const st = S.current, voters = winners.map(w => w.u); setPhase('DEATH'); bump(r.u, 'd'); st.hide = { v: r.u, voters: new Set(voters), pick: null, votes: {} };
         await card('HIDE FROM MARTY', r.name + ' hides. ' + (voters.length > 1 ? 'The survivors tell' : 'The survivor tells') + ' Marty where to look.', 'chomp', 2.5, r.name + ' must hide from Marty.');
@@ -6922,8 +7015,8 @@ const MartyHost = ({ goBack, onGames }) => {
     const multiDeath = async (losers, qn) => {
         const st = S.current, diers = losers.map(r => ({ u: r.u, name: r.name, avatar: r.avatar })); setPhase('DEATH'); diers.forEach(d => bump(d.u, 'd'));
         await card('DEATH GAME', diers.map(d => d.name).join(', ') + (diers.length > 1 ? ' are' : ' is') + ' in for it', 'chomp', 2.5, 'Death game! ' + diers.length + ' players face Marty.');
-        const pool = ['melt', 'dash', 'lun', 'thr'].filter(x => x !== st.lastG), g = pool[mtyRand(pool.length)]; st.lastG = g;
-        const out = g === 'melt' ? await meltGame(diers) : g === 'dash' ? await dashGame(diers) : g === 'lun' ? await lunGame(diers) : await thrGame(diers); st.lastDeath = { t: g, why: out.why, diers: diers.map(d => d.u), surv: out.surv };
+        const pool = ['melt', 'dash', 'lun', 'thr', 'rock', 'mmem'].filter(x => x !== st.lastG), g = pool[mtyRand(pool.length)]; st.lastG = g;
+        const out = g === 'melt' ? await meltGame(diers) : g === 'dash' ? await dashGame(diers) : g === 'lun' ? await lunGame(diers) : g === 'rock' ? await rockGame(diers) : g === 'mmem' ? await mmemGame(diers) : await thrGame(diers); st.lastDeath = { t: g, why: out.why, diers: diers.map(d => d.u), surv: out.surv };
         const list = [...diers.filter(d => !out.surv.includes(d.u)).map(d => ({ ...d, live: false })), ...diers.filter(d => out.surv.includes(d.u)).map(d => ({ ...d, live: true }))];
         const secs = 1.3 + list.length * 2.3 + 1.6; show('fate', secs, { list, why: out.why, title: 'MARTY JUDGES', kind: out.kind || 'chomp' }); speak(out.why); await waitUntil(secs * 1000);
         out.surv.forEach(u => { bump(u, 'sv'); addSc(u, 300); }); kill(list.filter(x => !x.live).map(x => x.u), ({ boom: 'Exploded', choke: 'Choked' }[out.kind] || 'Eaten') + ' in question ' + qn);
@@ -6945,7 +7038,7 @@ const MartyHost = ({ goBack, onGames }) => {
     const finish = async (winnerU, how) => {
         const st = S.current; setPhase('END'); if (winnerU) addSc(winnerU, 3000);
         const ids = st.players.map(p => p.userId), order = ids.filter(u => u !== winnerU).sort((a, b) => (st.sc[b] || 0) - (st.sc[a] || 0)); if (winnerU) order.unshift(winnerU);
-        const fateOf = (u) => u === winnerU ? 'ESCAPED' : st.finalRan ? (st.alive.has(u) ? 'Alive' : 'Ghost') + ', step ' + (st.pos[u] || 0) : (st.fate[u] || 'Eaten');
+        const fateOf = (u) => u === winnerU ? 'ESCAPED' : st.finalRan ? (st.alive.has(u) ? 'Alive' : 'Fallen') + ', step ' + (st.pos[u] || 0) : (st.fate[u] || 'Eaten');
         const all = order.map(u => ({ u, name: nm(u), avatar: pav(u), fate: fateOf(u), score: st.sc[u] || 0, corr: (st.stat[u] || {}).c || 0 }));
         const winner = winnerU ? { u: winnerU, name: nm(winnerU), avatar: pav(winnerU), how } : null;
         show('end', 3600, { winner, all }); speak(winner ? winner.name + ' escapes Marty!' : 'Marty wins! Everyone died.');
@@ -6955,21 +7048,22 @@ const MartyHost = ({ goBack, onGames }) => {
     const finalRace = async () => {
         const st = S.current, GOAL = 9, ids = st.players.map(p => p.userId); setPhase('FINAL'); st.finalRan = true; st.pos = {}; st.fh = []; let winner = null, how = '';
         const maxSc = Math.max(1, ...ids.map(u => st.sc[u] || 0)); ids.forEach(u => st.pos[u] = (st.alive.has(u) ? 2 : 0) + Math.round((st.sc[u] || 0) / maxSc * 2));
-        await card('THE ESCAPE', 'The living start ahead and the rich start ahead. Ghosts can pass a living player to steal their life. First to the door wins.', 'chomp', 5, 'The escape! The living start ahead. Ghosts, pass them to steal their life!');
+        await card('THE ESCAPE', 'No man\u2019s land. Reach the bunker door. The dead rise as fallen soldiers and can take the place of any living soldier they pass. Artillery shells hit marked steps: answer right to dive for cover, or get blown back 2.', 'chomp', 7, 'The escape! Cross no man\u2019s land. Watch for incoming shells. Fallen soldiers, pass the living to take their place!');
         const pool = bnShuffle(MTY_FINAL), board = (from) => ids.map(u => ({ u, name: nm(u), avatar: pav(u), pos: st.pos[u], from: from ? from[u] : st.pos[u], ghost: !st.alive.has(u) }));
         for (let rn = 1; rn <= 20 && !winner; rn++) {
-            const q = pool[rn - 1], ch = bnShuffle(q.slice(1)), ans = ch.indexOf(q[1]); st.fans = {}; st.racers = ids;
-            show('fq', MTY_T.fq, { q: q[0], ch, rn, goal: GOAL, board: board() }, () => ({ canAnswer: true })); await waitUntil(MTY_T.fq * 1000, () => ids.every(u => st.fans[u]));
+            const q = pool[rn - 1], ch = bnShuffle(q.slice(1)), ans = ch.indexOf(q[1]); st.fans = {}; st.racers = ids; const shells = []; while (shells.length < 2) { const x = 2 + mtyRand(GOAL - 2); if (!shells.includes(x)) shells.push(x); }
+            show('fq', MTY_T.fq, { q: q[0], ch, rn, goal: GOAL, board: board(), shells }, () => ({ canAnswer: true })); await waitUntil(MTY_T.fq * 1000, () => ids.every(u => st.fans[u]));
             const prev = { ...st.pos }, oks = ids.filter(u => st.fans[u] && st.fans[u].c === ans).sort((a, b) => st.fans[a].t - st.fans[b].t), gain = {}; ids.forEach(u => gain[u] = 0);
             oks.forEach((u, i) => { gain[u] = 1 + (i === 0 ? 1 : 0); st.pos[u] += gain[u]; bump(u, 'c'); addSc(u, 300 * gain[u]); });
+            const hit = [], cov = ids.filter(u => st.alive.has(u) && oks.includes(u) && shells.includes(prev[u])); ids.filter(u => st.alive.has(u) && !oks.includes(u) && shells.includes(st.pos[u])).forEach(u => { st.pos[u] = Math.max(0, st.pos[u] - 2); hit.push(u); });
             const taken = new Set(), swaps = [];
             ids.filter(u => !st.alive.has(u)).sort((a, b) => st.pos[b] - st.pos[a]).forEach(g => { const cand = ids.filter(u => st.alive.has(u) && !taken.has(u) && st.pos[g] > st.pos[u]).sort((a, b) => st.pos[b] - st.pos[a]); if (cand.length) { taken.add(cand[0]); taken.add(g); swaps.push({ g, l: cand[0] }); } });
             swaps.forEach(x => { st.alive.add(x.g); st.alive.delete(x.l); });
             const esc = ids.filter(u => st.pos[u] >= GOAL).sort((a, b) => st.pos[b] - st.pos[a] || (st.alive.has(b) ? 1 : 0) - (st.alive.has(a) ? 1 : 0) || (st.fans[a] ? st.fans[a].t : 1e9) - (st.fans[b] ? st.fans[b].t : 1e9));
-            show('fr', MTY_T.fr, { q: q[0], ch, ans, rn, goal: GOAL, board: board(prev), swaps: swaps.map(x => ({ g: nm(x.g), l: nm(x.l) })) }, (u) => ({ you: { ok: gain[u] > 0, gain: gain[u], swap: swaps.some(x => x.g === u) ? 'took' : swaps.some(x => x.l === u) ? 'lost' : null } }));
-            speak(esc.length ? nm(esc[0]) + ' reaches the door!' : swaps.length ? swaps.map(x => nm(x.g) + ' steals the life of ' + nm(x.l)).join('. ') : 'The race goes on.');
-            st.fh.push({ q: q[0], ans: ch[ans], res: ids.map(u => ({ u, ok: gain[u] > 0, pos: st.pos[u] })), swaps: swaps.map(x => ({ g: x.g, l: x.l })) });
-            await waitUntil(MTY_T.fr * 1000); if (esc.length) { winner = esc[0]; how = st.alive.has(winner) ? 'Reached the door first' : 'A ghost reached the door'; }
+            show('fr', MTY_T.fr, { q: q[0], ch, ans, rn, goal: GOAL, board: board(prev), shells, hits: hit.map(nm), swaps: swaps.map(x => ({ g: nm(x.g), l: nm(x.l) })) }, (u) => ({ you: { hit: hit.includes(u), cover: cov.includes(u), ok: gain[u] > 0, gain: gain[u], swap: swaps.some(x => x.g === u) ? 'took' : swaps.some(x => x.l === u) ? 'lost' : null } }));
+            speak(esc.length ? nm(esc[0]) + ' reaches the door!' : swaps.length ? swaps.map(x => nm(x.g) + ' rises from the fallen and takes the place of ' + nm(x.l)).join('. ') : hit.length ? 'Direct hit on ' + hit.map(nm).join(' and ') + '!' : 'The barrage misses. The battle goes on.');
+            st.fh.push({ q: q[0], ans: ch[ans], res: ids.map(u => ({ u, ok: gain[u] > 0, pos: st.pos[u] })), swaps: swaps.map(x => ({ g: x.g, l: x.l })), hits: hit });
+            await waitUntil(MTY_T.fr * 1000); if (esc.length) { winner = esc[0]; how = st.alive.has(winner) ? 'Reached the bunker first' : 'A fallen soldier reached the bunker'; }
         }
         if (!winner) { winner = [...ids].sort((a, b) => (st.alive.has(b) ? 1 : 0) - (st.alive.has(a) ? 1 : 0) || st.pos[b] - st.pos[a])[0]; how = 'Closest to the door'; }
         await finish(winner, how);
@@ -6984,7 +7078,7 @@ const MartyHost = ({ goBack, onGames }) => {
     };
     /* ---- render ---- */
     const st = S.current, glass = { background: 'rgba(255,255,255,.06)', backdropFilter: 'blur(12px)', border: '1px solid rgba(255,255,255,.12)', borderRadius: 24 };
-    const live = (() => { const c = st.cur; if (!c) return {}; if (c.m === 'q') return { n: Object.keys(st.ans || {}).length, tot: st.alive.size }; if (c.m === 'fq') return { n: Object.keys(st.fans || {}).length, tot: (st.racers || []).length }; if (c.m === 'melt') return { ms: (st.diers || []).map(u => ({ u, name: nm(u), avatar: pav(u), sc: (st.ms || {})[u] || 0 })) }; if (c.m === 'dash') return { dp: st.dp || {} }; if (c.m === 'hide' && st.hide) return { n: (st.hide.pick != null ? 1 : 0) + Object.values(st.hide.votes).filter(a => a.length).length, tot: 1 + st.hide.voters.size }; if (c.m === 'lun') return { n: Object.keys(st.ln || {}).length, tot: (st.diers || []).length }; if (c.m === 'thr' && st.tm) return { tm: { r: st.tm.r, rn: st.tm.rn, out: st.tm.out, streak: st.tm.streak, done: st.tm.done } }; return {}; })();
+    const live = (() => { const c = st.cur; if (!c) return {}; if (c.m === 'rock' || c.m === 'mmem') return { n: Object.keys(st.rk || {}).length, tot: (st.diers || []).length }; if (c.m === 'q') return { n: Object.keys(st.ans || {}).length, tot: st.alive.size }; if (c.m === 'fq') return { n: Object.keys(st.fans || {}).length, tot: (st.racers || []).length }; if (c.m === 'melt') return { ms: (st.diers || []).map(u => ({ u, name: nm(u), avatar: pav(u), sc: (st.ms || {})[u] || 0 })) }; if (c.m === 'dash') return { dp: st.dp || {} }; if (c.m === 'hide' && st.hide) return { n: (st.hide.pick != null ? 1 : 0) + Object.values(st.hide.votes).filter(a => a.length).length, tot: 1 + st.hide.voters.size }; if (c.m === 'lun') return { n: Object.keys(st.ln || {}).length, tot: (st.diers || []).length }; if (c.m === 'thr' && st.tm) return { tm: { r: st.tm.r, rn: st.tm.rn, out: st.tm.out, streak: st.tm.streak, done: st.tm.done } }; return {}; })();
     let body;
     if (phase === 'LOBBY') body = h('div', { className: 'scale-in', style: { width: '100%' } },
         h('h2', { 'data-ph': 'hide', style: { fontSize: 'clamp(26px,4vw,48px)', fontWeight: 900, color: '#22d3ee', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 } }, 'Join at ', h('span', { style: { color: '#f472b6' } }, 'herjiberb.github.io/Blersjda-Kit')),
