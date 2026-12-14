@@ -10056,7 +10056,7 @@ if (!window.BL_CAST_RX) root.render(React.createElement(React.Fragment, null, Re
  var P=function(m){try{chrome.webview.postMessage(m)}catch(e){}};
  document.documentElement.setAttribute('data-app','1');
  /* tell the app the site has really booted -> it plays App.wav instantly */
- function boot(){requestAnimationFrame(function(){requestAnimationFrame(function(){P('boot')})})}
+ function boot(){var n=0;(function w(){if(document.getElementById('boot')&&n++<60)return setTimeout(w,150);requestAnimationFrame(function(){requestAnimationFrame(function(){P('boot')})})})()}
  if(document.readyState==='complete')boot();else addEventListener('load',boot);
  /* mirror the room code into the window title + tray tooltip */
  var lc=null;setInterval(function(){var c='';try{c=localStorage.getItem('blersjda_code')||''}catch(e){}if(c!==lc){lc=c;P('room|'+c)}},2000);
