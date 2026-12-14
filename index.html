@@ -10049,5 +10049,21 @@ if (!window.BL_CAST_RX) root.render(React.createElement(React.Fragment, null, Re
 <script>
 (function(){try{var el=null;function render(){var c={};try{c=JSON.parse(localStorage.getItem('bl_nemo')||'{}');}catch(_){}if(!c.debug){if(el){el.remove();el=null;}return;}if(!el){el=document.createElement('div');el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:100000;font:700 11px monospace;background:rgba(0,0,0,.85);border:1px solid #76b900;border-radius:8px;padding:4px 8px;max-width:70vw;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';el.title='Nemo debug: click to copy log';el.onclick=function(){try{navigator.clipboard.writeText(JSON.stringify(window.__nemoLog||[],null,1));}catch(_){}};document.body.appendChild(el);}var L=window.__nemoLog||[],e=L[L.length-1];el.textContent='NEMO '+(e?(e.code+' '+(e.tag||'')+' '+(e.ms||0)+'ms'):'idle');el.style.color=e&&e.code!=='OK'?(/_W_/.test(e.code)?'#facc15':'#f87171'):'#76b900';}window.addEventListener('bl-nemo-log',render);window.addEventListener('bl-nemo-cfg',render);window.addEventListener('load',function(){setTimeout(render,500);});}catch(_){}})();
 </script>
+<style id="bl-desktop-css">html[data-app] .bl-install-btn,html[data-app] .pwa-sheet,html[data-app] .pwa-sheet-bg{display:none!important}</style>
+<script id="bl-desktop">
+/* Blersjda Desktop bridge: only active inside the Windows app (host sets window.__BL_APP). Plain browsers and PWAs are untouched. */
+(function(){if(!window.__BL_APP)return;
+ var P=function(m){try{chrome.webview.postMessage(m)}catch(e){}};
+ document.documentElement.setAttribute('data-app','1');
+ /* tell the app the site has really booted -> it plays App.wav instantly */
+ function boot(){requestAnimationFrame(function(){requestAnimationFrame(function(){P('boot')})})}
+ if(document.readyState==='complete')boot();else addEventListener('load',boot);
+ /* mirror the room code into the window title + tray tooltip */
+ var lc=null;setInterval(function(){var c='';try{c=localStorage.getItem('blersjda_code')||''}catch(e){}if(c!==lc){lc=c;P('room|'+c)}},2000);
+ /* shortcut cheat-sheet */
+ addEventListener('keydown',function(e){if(e.key==='F1'){e.preventDefault();window.blToast&&window.blToast('F11 fullscreen \u00b7 Ctrl+Shift+T always on top \u00b7 Ctrl+Q quit \u00b7 Ctrl +/- zoom')}});
+ /* backgrounded hosting reminder -> native Windows notification + taskbar flash (Notification is bridged by the app) */
+})();
+</script>
 </body>
 </html>
